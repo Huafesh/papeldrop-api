@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1f103d"/>
+      <stop offset="100%" stop-color="#090612"/>
+    </linearGradient>
+    <linearGradient id="neon" x1="10" y1="8" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e879f9"/>
+      <stop offset="50%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="tray" x1="12" y1="44" x2="52" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#c084fc"/>
+      <stop offset="55%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#e879f9"/>
+    </linearGradient>
+  </defs>
+  <!-- Obsidian-violet squircle -->
+  <rect x="2.5" y="2.5" width="59" height="59" rx="16" fill="url(#bg)" stroke="url(#neon)" stroke-width="3"/>
+  <!-- Bold crisp white download arrow -->
+  <path d="M32 13V38" stroke="#ffffff" stroke-width="6.4" stroke-linecap="round"/>
+  <path d="M19.5 27.5L32 40L44.5 27.5" stroke="#ffffff" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Glowing neon download tray -->
+  <path d="M14 42V46C14 49.3137 16.6863 52 20 52H44C47.3137 52 50 49.3137 50 46V42" stroke="url(#tray)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Electric accent spark dot -->
+  <circle cx="50.5" cy="13.5" r="3.2" fill="#e879f9"/>
+</svg>

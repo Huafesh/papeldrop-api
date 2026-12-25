@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffef8" />
+      <stop offset="100%" stop-color="#e5f1ff" />
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.05" />
+    </linearGradient>
+    <radialGradient id="red" cx="32%" cy="25%" r="75%">
+      <stop offset="0%" stop-color="#ff9aa2" />
+      <stop offset="45%" stop-color="#ff2e4c" />
+      <stop offset="100%" stop-color="#a80020" />
+    </radialGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="50%" stop-color="#b4c2d4" />
+      <stop offset="100%" stop-color="#6b7a90" />
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff7a8" />
+      <stop offset="50%" stop-color="#ffd026" />
+      <stop offset="100%" stop-color="#e07b00" />
+    </linearGradient>
+  </defs>
+  <!-- Rounded 2013 Glossy Graph-Paper App Tile -->
+  <rect x="3" y="3" width="58" height="58" rx="14" fill="url(#bg)" stroke="#3e78c4" stroke-width="3" />
+  <!-- Blue 5mm Grid Lines -->
+  <path d="M18 5 V59 M32 5 V59 M46 5 V59 M5 18 H59 M5 32 H59 M5 46 H59" stroke="#6aaef5" stroke-width="1.2" opacity="0.45" />
+  <!-- Red Notebook Margin -->
+  <line x1="14" y1="5" x2="14" y2="59" stroke="#f05a65" stroke-width="1.8" opacity="0.7" />
+  <!-- Glossy Top Half Reflection -->
+  <path d="M6 16 C6 9 10 6 17 6 H47 C54 6 58 9 58 16 V28 C44 34 20 34 6 28 Z" fill="url(#shine)" />
+  <!-- Glossy 2013 Scissors -->
+  <path d="M29 33 L51 15 C54 18 52 23 46 28 L32 37 Z" fill="url(#chrome)" stroke="#3b4859" stroke-width="1.5" />
+  <path d="M29 33 L51 50 C54 47 52 42 46 37 L32 28 Z" fill="url(#chrome)" stroke="#3b4859" stroke-width="1.5" />
+  <circle cx="33" cy="33" r="2.6" fill="#ffffff" stroke="#3b4859" stroke-width="1.2" />
+  <circle cx="20" cy="23" r="8" fill="none" stroke="url(#red)" stroke-width="5.5" />
+  <circle cx="20" cy="43" r="8" fill="none" stroke="url(#red)" stroke-width="5.5" />
+  <!-- Twinkling 2013 Sparkle Star -->
+  <path d="M49 9 L51 14 L56 16 L51 18 L49 23 L47 18 L42 16 L47 14 Z" fill="url(#gold)" stroke="#b35f00" stroke-width="1" />
+</svg>

@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0c16" id="meta-theme-color" />
+  <link rel="manifest" href="/static/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/static/themes/emoji/favicon.svg?v=1" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=3" />
+  <title>OmniDL — Música y Videos con tu Vibe</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("omnidl-theme");
+        var theme = saved === "light" || saved === "dark" ? saved : "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+        var meta = document.getElementById("meta-theme-color");
+        if (meta) meta.setAttribute("content", theme === "light" ? "#faf6ef" : "#0d0c16");
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/themes/emoji/styles.css?v=1" />
+</head>
+<body data-design="emoji" data-platform="default" data-mood="default">
+  <!-- Interactive Poppable Emoji Bubbles Layer -->
+  <div id="emoji-bubble-layer" class="emoji-bubble-layer" aria-hidden="true"></div>
+
+  <!-- Floating Pill Top Navigation (Zero Sidebar — Brand New Spatial Layout) -->
+  <header class="ep-topbar-wrap">
+    <div class="ep-topbar">
+      <a class="ep-brand" href="/" title="OmniDL — Inicio">
+        <span class="ep-brand-sticker" aria-hidden="true">🎧</span>
+        <span class="ep-brand-name">Omni<em>DL</em></span>
+      </a>
+
+      <nav class="ep-dock-nav" aria-label="Navegación principal">
+        <button type="button" class="ep-nav-pill active" data-nav="home">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          <span>Inicio</span>
+        </button>
+        <button type="button" class="ep-nav-pill" data-nav="playlists">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+          </svg>
+          <span>Playlists</span>
+        </button>
+        <button type="button" class="ep-nav-pill" data-nav="favorites">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span>Favoritos</span>
+          <strong id="fav-badge-count" class="nav-count mono hidden">0</strong>
+        </button>
+        <button type="button" id="history-jump-btn" class="ep-nav-pill" data-nav="history">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span>Recientes</span>
+          <strong id="history-badge-count" class="nav-count mono hidden">0</strong>
+        </button>
+      </nav>
+
+      <div class="ep-topbar-right">
+        <!-- Live Multi-Download Queue Pill -->
+        <button type="button" id="queue-pill-btn" class="queue-pill hidden" title="Bandeja de descargas activas" aria-expanded="false">
+          <span class="queue-pill-dot" aria-hidden="true"></span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span id="queue-pill-label" class="mono">0/3</span>
+        </button>
+
+        <!-- Live Vibe & Poppable Bubbles Pill + Popover -->
+        <div class="mood-control-wrap">
+          <button type="button" id="mood-pill-btn" class="mood-pill" title="Vibe y burbujas reventables" aria-expanded="false">
+            <span id="mood-pill-emoji" class="mood-emoji">🎵</span>
+            <span id="mood-pill-label" class="mood-label">Mix</span>
+            <span class="mood-sep">·</span>
+            <span class="mood-pops mono" title="Burbujas reventadas">🫧 <strong id="bubble-pop-count">0</strong></span>
+          </button>
+
+          <div id="mood-popover" class="mood-popover hidden" role="dialog" aria-label="Control de burbujas y vibe">
+            <div class="mood-pop-head">
+              <span>Burbujas &amp; Stickers</span>
+              <label class="mini-switch">
+                <input type="checkbox" id="bubbles-quick-toggle" checked />
+                <span class="mini-switch-track"><span></span></span>
+              </label>
+            </div>
+            <p class="mood-pop-sub">Se adaptan automáticamente a cada canción o video, o elige un vibe manual:</p>
+            <div class="mood-chips-grid" id="mood-selector-grid">
+              <button type="button" class="mood-chip active" data-mood-pick="auto">✨ Auto</button>
+              <button type="button" class="mood-chip" data-mood-pick="triste">😢 Triste</button>
+              <button type="button" class="mood-chip" data-mood-pick="alegre">🥳 Alegre</button>
+              <button type="button" class="mood-chip" data-mood-pick="epica">⚡ Épica / NCS</button>
+              <button type="button" class="mood-chip" data-mood-pick="phonk">💀 Phonk / Rock</button>
+              <button type="button" class="mood-chip" data-mood-pick="anime">🌸 Anime</button>
+              <button type="button" class="mood-chip" data-mood-pick="romantica">💖 Romántica</button>
+              <button type="button" class="mood-chip" data-mood-pick="chill">🌙 Chill / Lo-Fi</button>
+            </div>
+            <div class="mood-pop-foot">
+              <label class="sound-check">
+                <input type="checkbox" id="bubble-sound-toggle" checked />
+                <span>Soniditos</span>
+              </label>
+              <button type="button" id="spawn-wave-btn" class="spawn-wave-btn">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="9" cy="14" r="5"></circle>
+                  <circle cx="17.5" cy="7.5" r="3.5"></circle>
+                  <circle cx="18" cy="16.5" r="2"></circle>
+                </svg>
+                <span>Lanzar ola</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="install-pwa-btn" class="pill-cta hidden" title="Instalar OmniDL como app">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          <span>Instalar</span>
+        </button>
+
+        <!-- Discreet status badge: hidden while healthy so regular users never see dev jargon! -->
+        <div id="engine-status" class="status-badge hidden" title="Estado de conexión">
+          <span class="led"></span>
+          <span id="engine-status-text" class="mono">Offline</span>
+        </div>
+
+        <button type="button" id="sfx-mute-btn" class="icon-circle-btn" title="Silenciar soniditos" aria-label="Alternar efectos de sonido">
+          <svg class="icon-vol-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="icon-vol-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <button type="button" id="theme-toggle" class="icon-circle-btn" title="Cambiar a modo claro" aria-label="Cambiar tema">
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button type="button" id="open-settings-top" class="icon-circle-btn" data-nav="settings" title="Ajustes y diseño" aria-label="Abrir ajustes">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Centered Bento Canvas -->
+  <main class="ep-main">
+    <!-- Living Emoji Sticker Hero Stage -->
+    <section class="ep-hero-stage" id="hero-stage">
+      <!-- Optional Custom Wallpaper Backdrop (GIF / Video / SVG / Image / URL) -->
+      <div class="hero-art-backdrop" aria-hidden="true">
+        <img id="hero-bg-img" class="hero-art-img hidden" alt="" />
+        <video id="hero-bg-video" class="hero-art-video hidden" autoplay muted loop playsinline></video>
+        <div class="ep-mesh-glow"></div>
+        <div class="hero-art-scrim"></div>
+      </div>
+
+      <!-- Subtle Customize Background Trigger -->
+      <button type="button" id="open-bg-modal-btn" class="hero-bg-edit-btn" title="Cambiar fondo (GIF, video, SVG, imagen o URL)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <polyline points="21 15 16 10 5 21"></polyline>
+        </svg>
+        <span>Fondo</span>
+      </button>
+
+      <!-- 6 Orbiting Clickable Die-Cut Emoji Stickers (Morph live to each link's emojis!) -->
+      <div class="stage-stickers" id="stage-stickers-wrap" aria-hidden="false">
+        <button type="button" class="stage-sticker st-1" data-sticker-slot="0" title="¡Tócame!">🎧</button>
+        <button type="button" class="stage-sticker st-2" data-sticker-slot="1" title="¡Tócame!">🎬</button>
+        <button type="button" class="stage-sticker st-3" data-sticker-slot="2" title="¡Tócame!">🔥</button>
+        <button type="button" class="stage-sticker st-4" data-sticker-slot="3" title="¡Tócame!">💿</button>
+        <button type="button" class="stage-sticker st-5" data-sticker-slot="4" title="¡Tócame!">⚡</button>
+        <button type="button" class="stage-sticker st-6" data-sticker-slot="5" title="¡Tócame!">✨</button>
+      </div>
+
+      <div class="ep-hero-inner">
+        <!-- Expressive Living Mascot Avatar -->
+        <div class="ep-mascot-row">
+          <button type="button" id="hero-mood-mascot" class="ep-mascot-badge" title="Haz clic para cambiar de expresión" aria-label="Mascota de estado">
+            <span id="hero-mascot-glyph">😎</span>
+          </button>
+          <div class="ep-status-chip" id="hero-status-chip">
+            <span class="ep-status-dot"></span>
+            <span id="hero-status-text">MP3 · MP4 · Playlists ×3 · Gratis</span>
+          </div>
+        </div>
+
+        <h1 class="ep-hero-title">
+          Baja música y videos <span class="ep-title-pop">con tu vibe.</span>
+        </h1>
+        <p class="ep-hero-sub">
+          Pega un enlace de más de 1,000 sitios o escribe cualquier canción. Elige calidad real hasta 4K / 320 kbps y descárgalo al toque.
+        </p>
+
+        <!-- Chunky Tactile 3D-Lip Omnibar -->
+        <form id="analyze-form" class="omnibar-shell" autocomplete="off">
+          <div class="omnibar">
+            <div class="omnibar-field">
+              <span id="detected-platform-icon" class="mode-badge-icon" title="Pega un enlace o escribe una canción" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </span>
+              <input
+                type="text"
+                id="url-input"
+                name="url"
+                inputmode="url"
+                placeholder="Pega un link o busca tu canción favorita..."
+                aria-label="Enlace o búsqueda de canción o video"
+                required
+              />
+              <button type="button" id="clear-btn" class="field-clear hidden" title="Limpiar" aria-label="Limpiar campo">&times;</button>
+            </div>
+
+            <div class="omnibar-actions">
+              <button type="button" id="paste-btn" class="paste-btn" title="Pegar del portapapeles">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span>Pegar</span>
+              </button>
+
+              <button type="submit" id="analyze-btn" class="primary-submit">
+                <svg class="btn-bolt" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+                <span class="btn-label">Analizar</span>
+                <span class="btn-spinner hidden" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Clean Platform Chips -->
+        <div class="platforms-bar" aria-label="Plataformas compatibles">
+          <div class="platforms-track">
+            <button type="button" class="plat-tag" data-p="youtube" data-hint="Pega un video, Short o playlist de YouTube...">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+              <span>YouTube</span>
+            </button>
+            <button type="button" class="plat-tag" data-p="spotify" data-hint="Pega una canción, álbum o playlist pública de Spotify...">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.58 14.42a.62.62 0 0 1-.86.2c-2.35-1.44-5.31-1.76-8.8-.96a.62.62 0 1 1-.28-1.22c3.81-.87 7.08-.5 9.73 1.12a.62.62 0 0 1 .21.86zm1.22-2.72a.78.78 0 0 1-1.07.26c-2.69-1.65-6.79-2.13-9.97-1.17a.78.78 0 1 1-.45-1.49c3.64-1.1 8.16-.57 11.24 1.33a.78.78 0 0 1 .25 1.07zm.1-2.83C14.68 8.95 9.37 8.78 6.29 9.71a.93.93 0 1 1-.54-1.79c3.53-1.07 9.4-.86 13.11 1.34a.93.93 0 0 1-.96 1.61z"/></svg>
+              <span>Spotify</span>
+            </button>
+            <button type="button" class="plat-tag" data-p="tiktok" data-hint="Pega un video de TikTok (sin marca de agua si está disponible)...">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+              <span>TikTok</span>
+            </button>
+            <button type="button" class="plat-tag" data-p="instagram" data-hint="Pega un Reel o video público de Instagram...">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>
+              <span>Instagram</span>
+            </button>
+            <button type="button" class="plat-tag" data-p="twitter" data-hint="Pega un post con video de X / Twitter...">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              <span>X</span>
+            </button>
+            <button type="button" class="plat-tag" data-p="soundcloud" data-hint="Pega una pista o set de SoundCloud...">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.56 8.87V17h8.76c1.48 0 2.68-1.2 2.68-2.68 0-1.41-1.08-2.56-2.46-2.67-.22-2.65-2.44-4.74-5.15-4.74-1.56 0-2.96.69-3.83 1.96zM8.5 11.2V17h1.6v-6.4c-.58.14-1.12.35-1.6.6zm-3 1.4V17h1.6v-4.8c-.58.18-1.12.46-1.6.8zm-3 1.7V17h1.6v-3.2c-.64.16-1.18.36-1.6.5z"/></svg>
+              <span>SoundCloud</span>
+            </button>
+            <button type="button" class="plat-tag" data-p="facebook" data-hint="Pega un video o Reel público de Facebook...">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.99 3.66 9.13 8.44 9.88v-6.99H7.9V12h2.54V9.8c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.19 2.24.19v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.77l-.44 2.89h-2.33v6.99C18.34 21.13 22 16.99 22 12z"/></svg>
+              <span>Facebook</span>
+            </button>
+            <button type="button" class="plat-tag" data-p="twitch" data-hint="Pega un clip o VOD de Twitch...">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.3 3L2 7v13h5v3h3l3-3h4l5-5V3H4.3zm15.7 11l-3 3h-5l-3 3v-3H5V5h15v9zm-4-6h-2v5h2V8zm-5 0H9v5h2V8z"/></svg>
+              <span>Twitch</span>
+            </button>
+            <button type="button" class="plat-tag" data-p="reddit" data-hint="Pega un post con video de Reddit...">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm5.8 11.4a1.6 1.6 0 0 1 .1.6c0 2.7-3.1 4.9-6.9 4.9S4.1 16.7 4.1 14a1.6 1.6 0 0 1 .1-.6 1.6 1.6 0 1 1 1.7-2.6 8.3 8.3 0 0 1 4.6-1.5l.9-4.1a.4.4 0 0 1 .5-.3l2.9.6a1.2 1.2 0 1 1-.2.8l-2.5-.5-.7 3.5a8.3 8.3 0 0 1 4.5 1.5 1.6 1.6 0 1 1 1.9 2.6z"/></svg>
+              <span>Reddit</span>
+            </button>
+            <span class="plat-tag plat-more mono">+1,000 sitios</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Plump 3D Emoji Bento Format Cards -->
+    <section class="ep-format-grid" aria-label="Accesos rápidos MP3 y MP4">
+      <button type="button" id="quick-mp3-banner" class="ep-format-card ep-card-mp3" data-quick-mode="mp3">
+        <img class="ep-format-art" src="/static/assets/emoji-mp3-3d.jpg" alt="" aria-hidden="true" />
+        <div class="ep-format-scrim"></div>
+        <div class="ep-format-eq" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="ep-format-content">
+          <div class="ep-format-copy">
+            <span class="ep-format-pill mono">AUDIO HD</span>
+            <strong class="ep-format-big">Descargar MP3</strong>
+            <span class="ep-format-sub">Música hasta 320 kbps + portada JPG oficial</span>
+          </div>
+          <span class="ep-format-go" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </span>
+        </div>
+      </button>
+
+      <button type="button" id="quick-mp4-banner" class="ep-format-card ep-card-mp4" data-quick-mode="mp4">
+        <img class="ep-format-art" src="/static/assets/emoji-mp4-3d.jpg" alt="" aria-hidden="true" />
+        <div class="ep-format-scrim"></div>
+        <div class="ep-format-content">
+          <div class="ep-format-copy">
+            <span class="ep-format-pill mono">VIDEO 4K</span>
+            <strong class="ep-format-big">Descargar MP4</strong>
+            <span class="ep-format-sub">Resoluciones reales hasta 4K 60fps y vertical 9:16</span>
+          </div>
+          <span class="ep-format-go" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </span>
+        </div>
+      </button>
+    </section>
+
+    <!-- Dynamic Workspace Area -->
+    <div class="stage-content">
+      <!-- Error Alert -->
+      <div id="error-box" class="alert-error hidden" role="alert">
+        <svg class="alert-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span id="error-text"></span>
+        <button type="button" id="error-close" class="alert-dismiss" aria-label="Cerrar error">&times;</button>
+      </div>
+
+      <!-- Loading Skeleton -->
+      <section id="loading-card" class="panel hidden" aria-live="polite">
+        <div class="loading-caption">
+          <span class="pulse-dot"></span>
+          <span id="loading-caption-text">Analizando enlace y leyendo calidades reales...</span>
+        </div>
+        <div class="skeleton-grid">
+          <div class="sk-col">
+            <div class="sk-box sk-thumb"></div>
+            <div class="sk-box sk-line lg"></div>
+            <div class="sk-box sk-line sm"></div>
+          </div>
+          <div class="sk-col">
+            <div class="sk-box sk-bar"></div>
+            <div class="sk-tiles">
+              <div class="sk-box sk-tile"></div>
+              <div class="sk-box sk-tile"></div>
+              <div class="sk-box sk-tile"></div>
+              <div class="sk-box sk-tile"></div>
+            </div>
+            <div class="sk-box sk-cta"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Direct Search Results -->
+      <section id="search-card" class="panel hidden" aria-live="polite">
+        <div class="panel-head-row">
+          <div>
+            <span class="eyebrow mono">BÚSQUEDA DIRECTA</span>
+            <h2 id="search-heading" class="panel-heading">Resultados</h2>
+          </div>
+          <button type="button" id="search-close-btn" class="ghost-btn">Cerrar</button>
+        </div>
+        <div id="search-results-grid" class="search-grid"></div>
+      </section>
+
+      <!-- Single Media Workbench -->
+      <section id="result-card" class="panel workbench-panel hidden" aria-live="polite">
+        <div class="ambient-wash" aria-hidden="true">
+          <img id="ambient-thumb" class="hidden" alt="" referrerpolicy="no-referrer" />
+        </div>
+
+        <div class="workbench-grid">
+          <!-- Left: Cover, Inline Preview Player, Specs & Subtitles -->
+          <div class="media-col">
+            <div id="media-sleeve" class="media-sleeve">
+              <div class="vinyl-disc" aria-hidden="true">
+                <div class="vinyl-grooves"></div>
+                <div class="vinyl-label">
+                  <img id="vinyl-center-img" class="hidden" alt="" referrerpolicy="no-referrer" />
+                </div>
+                <div class="vinyl-spindle"></div>
+              </div>
+
+              <div class="thumb-box" id="media-thumb-box">
+                <img id="media-thumb" alt="Miniatura" referrerpolicy="no-referrer" />
+                <span id="media-platform" class="chip-overlay chip-top-left">Plataforma</span>
+                <span id="media-duration" class="chip-overlay chip-bottom-right mono">0:00</span>
+
+                <button type="button" id="preview-play-btn" class="preview-play-overlay hidden" title="Ver o escuchar vista previa antes de descargar" aria-label="Reproducir vista previa">
+                  <span class="preview-play-circle">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <polygon points="7 4 20 12 7 20 7 4"></polygon>
+                    </svg>
+                  </span>
+                  <span class="preview-play-tag mono">VISTA PREVIA</span>
+                </button>
+
+                <div id="preview-player-wrap" class="preview-player-wrap hidden">
+                  <button type="button" id="preview-close-btn" class="preview-close-btn" title="Cerrar vista previa" aria-label="Cerrar vista previa">&times;</button>
+                  <video id="preview-video" class="preview-video hidden" controls playsinline preload="metadata"></video>
+                  <div id="preview-audio-bar" class="preview-audio-bar hidden">
+                    <div class="preview-audio-eq" aria-hidden="true">
+                      <span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                    <audio id="preview-audio" class="preview-audio" controls preload="metadata"></audio>
+                  </div>
+                  <iframe
+                    id="preview-iframe"
+                    class="preview-iframe hidden"
+                    title="Vista previa del video"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen
+                    referrerpolicy="strict-origin-when-cross-origin"
+                  ></iframe>
+                  <div id="preview-loading-badge" class="preview-loading-badge mono hidden">Cargando vista previa...</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="media-quick-actions triple-actions">
+              <button type="button" id="favorite-media-btn" class="ghost-btn fav-action-btn" title="Guardar en favoritos">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+                <span id="favorite-media-label">Favorito</span>
+              </button>
+              <button type="button" id="download-thumb-btn" class="ghost-btn" title="Descargar carátula en alta resolución">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+                <span>Portada HD</span>
+              </button>
+              <a id="media-source-link" class="ghost-btn" href="#" target="_blank" rel="noopener noreferrer">
+                <span>Origen</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+              </a>
+            </div>
+
+            <h2 id="media-title" class="media-title"></h2>
+            <p id="media-uploader" class="media-uploader"></p>
+
+            <div id="playlist-notice" class="info-callout hidden"></div>
+
+            <div id="linked-playlist-banner" class="linked-pl-card hidden">
+              <div>
+                <strong>Forma parte de una playlist</strong>
+                <span>Baja todos los elementos de una sola vez en ZIP</span>
+              </div>
+              <button type="button" id="load-linked-playlist-btn" class="ghost-btn accent-ghost">Cargar playlist</button>
+            </div>
+
+            <div id="media-quick-specs" class="spec-row"></div>
+
+            <div id="subtitles-box" class="subtitles-bar hidden">
+              <div class="subtitles-label">
+                <span class="mono">SUBTÍTULOS (.SRT)</span>
+              </div>
+              <div class="subtitles-controls">
+                <select id="subtitle-lang-select" aria-label="Idioma de subtítulos"></select>
+                <button type="button" id="download-sub-btn" class="ghost-btn">↓ .SRT</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Format, Switches, Trim, Qualities & Download -->
+          <div class="controls-col">
+            <div class="controls-bar">
+              <div class="segmented" role="tablist" aria-label="Formato de salida">
+                <span class="seg-slider" aria-hidden="true"></span>
+                <button type="button" id="tab-mp4" class="seg-btn active" role="tab" aria-selected="true" data-mode="mp4">
+                  <span>Video MP4</span>
+                  <span id="count-mp4" class="seg-count mono">0</span>
+                </button>
+                <button type="button" id="tab-mp3" class="seg-btn" role="tab" aria-selected="false" data-mode="mp3">
+                  <span>Audio MP3</span>
+                  <span id="count-mp3" class="seg-count mono">0</span>
+                </button>
+              </div>
+
+              <div class="toggles-group">
+                <label class="switch-pill" title="Incrustar portada y metadatos">
+                  <input type="checkbox" id="embed-thumb-toggle" checked />
+                  <span class="switch-track"><span class="switch-knob"></span></span>
+                  <span>Portada</span>
+                </label>
+
+                <label id="ask-save-wrap" class="switch-pill" title="Elegir carpeta y nombre al descargar">
+                  <input type="checkbox" id="ask-save-toggle" checked />
+                  <span class="switch-track"><span class="switch-knob"></span></span>
+                  <span>Guardar como</span>
+                </label>
+
+                <button type="button" id="trim-toggle-btn" class="trim-pill-btn" aria-expanded="false" title="Recortar un tramo exacto">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="6" cy="6" r="3"></circle>
+                    <circle cx="6" cy="18" r="3"></circle>
+                    <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+                    <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+                    <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+                  </svg>
+                  <span>Recortar</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Trim Panel -->
+            <div id="trim-panel" class="trim-panel hidden">
+              <div class="trim-inputs">
+                <label class="time-field">
+                  <span class="mono">INICIO</span>
+                  <input type="text" id="trim-start-input" class="mono" placeholder="0:00" value="0:00" />
+                </label>
+                <span class="trim-arrow" aria-hidden="true">→</span>
+                <label class="time-field">
+                  <span class="mono">FIN</span>
+                  <input type="text" id="trim-end-input" class="mono" placeholder="Final" />
+                </label>
+                <span id="trim-duration-badge" class="trim-dur-badge mono">Clip completo</span>
+              </div>
+              <div id="trim-live-stamps" class="trim-live-stamps hidden">
+                <button type="button" id="trim-mark-start-btn" class="trim-stamp-btn">Marcar inicio actual</button>
+                <button type="button" id="trim-mark-end-btn" class="trim-stamp-btn">Marcar fin actual</button>
+              </div>
+              <p class="trim-hint">Formato <code>mm:ss</code> o <code>hh:mm:ss</code>. Ideal para bajar solo un coro o clip.</p>
+            </div>
+
+            <div id="source-audio-strip" class="source-audio-strip hidden"></div>
+
+            <div class="section-label-row">
+              <span id="quality-heading" class="eyebrow mono">RESOLUCIONES DETECTADAS</span>
+              <span id="quality-hint" class="micro-hint">Video + audio en MP4</span>
+            </div>
+
+            <div id="quality-grid" class="quality-grid" role="radiogroup" aria-label="Opciones de calidad"></div>
+
+            <div id="single-estimate-strip" class="estimate-strip hidden">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span id="single-estimate-text" class="mono"></span>
+            </div>
+
+            <div class="cta-area">
+              <button type="button" id="download-btn" class="download-cta">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span id="download-btn-text">Descargar</span>
+              </button>
+
+              <div id="progress-panel" class="progress-panel hidden">
+                <div class="phase-steps" id="phase-steps">
+                  <span class="phase-step active" data-step="download"><i></i>Descarga</span>
+                  <span class="phase-step" data-step="process"><i></i>Conversión</span>
+                  <span class="phase-step" data-step="ready"><i></i>Listo</span>
+                </div>
+                <div class="progress-head">
+                  <span id="progress-stage" class="progress-stage">Preparando...</span>
+                  <span id="progress-percent" class="progress-percent mono">0%</span>
+                </div>
+                <div class="progress-track">
+                  <div id="progress-fill" class="progress-fill"></div>
+                </div>
+                <div class="progress-foot">
+                  <span id="progress-stats" class="progress-stats mono"></span>
+                  <div class="progress-actions">
+                    <button type="button" id="cancel-btn" class="ghost-btn danger-ghost hidden">Cancelar</button>
+                    <a id="manual-download-link" class="ghost-btn success-ghost hidden" href="#">Guardar archivo</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Playlist Batch Workbench -->
+      <section id="playlist-card" class="panel workbench-panel hidden" aria-live="polite">
+        <div class="ambient-wash" aria-hidden="true">
+          <img id="pl-ambient-thumb" class="hidden" alt="" referrerpolicy="no-referrer" />
+        </div>
+
+        <div class="pl-header">
+          <div class="pl-cover-box">
+            <img id="pl-thumb" alt="Portada de la playlist" referrerpolicy="no-referrer" />
+            <span id="pl-platform" class="chip-overlay chip-top-left">Playlist</span>
+            <span id="pl-duration" class="chip-overlay chip-bottom-right mono hidden">0:00</span>
+          </div>
+
+          <div class="pl-meta">
+            <div class="pl-eyebrow-row">
+              <span class="eyebrow accent-eyebrow mono">PLAYLIST COMPLETA</span>
+              <span id="pl-count-pill" class="count-pill mono">0 elementos</span>
+              <span id="pl-parallel-pill" class="parallel-pill mono">Paralelo ×3</span>
+              <span id="pl-mood-pill" class="spec-tag mood-spec hidden"></span>
+            </div>
+            <h2 id="pl-title" class="media-title"></h2>
+            <p id="pl-uploader" class="media-uploader"></p>
+            <div class="pl-head-actions">
+              <button type="button" id="favorite-pl-btn" class="ghost-btn fav-action-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+                <span id="favorite-pl-label">Favorito</span>
+              </button>
+              <a id="pl-source-link" class="ghost-btn" href="#" target="_blank" rel="noopener noreferrer">
+                <span>Abrir origen</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+              </a>
+            </div>
+            <div id="pl-notice" class="info-callout hidden"></div>
+            <div id="pl-unavailable-wrap" class="pl-unavail-wrap hidden">
+              <button type="button" id="pl-unavail-toggle" class="pl-unavail-toggle" aria-expanded="false">
+                <span id="pl-unavail-summary"></span>
+                <span class="pl-unavail-caret">Ver cuáles ▾</span>
+              </button>
+              <div id="pl-unavail-list" class="pl-unavail-list hidden"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-bar pl-controls-bar">
+          <div id="pl-segmented" class="segmented" role="tablist" aria-label="Formato para la playlist">
+            <span class="seg-slider" aria-hidden="true"></span>
+            <button type="button" id="pl-tab-mp4" class="seg-btn active" role="tab" aria-selected="true" data-pl-mode="mp4">
+              <span>Video MP4</span>
+            </button>
+            <button type="button" id="pl-tab-mp3" class="seg-btn" role="tab" aria-selected="false" data-pl-mode="mp3">
+              <span>Audio MP3</span>
+            </button>
+          </div>
+
+          <div class="toggles-group">
+            <label class="switch-pill">
+              <input type="checkbox" id="pl-embed-thumb-toggle" checked />
+              <span class="switch-track"><span class="switch-knob"></span></span>
+              <span>Portada en cada archivo</span>
+            </label>
+            <label id="pl-ask-save-wrap" class="switch-pill">
+              <input type="checkbox" id="pl-ask-save-toggle" checked />
+              <span class="switch-track"><span class="switch-knob"></span></span>
+              <span>Guardar como</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="section-label-row">
+          <span id="pl-preset-heading" class="eyebrow mono">CALIDAD PARA TODO EL LOTE</span>
+          <span class="micro-hint">Se empaqueta en un solo .ZIP</span>
+        </div>
+        <div id="pl-preset-grid" class="quality-grid pl-preset-grid" role="radiogroup"></div>
+
+        <div class="pl-toolbar">
+          <div class="pl-toolbar-left">
+            <strong id="pl-selected-count" class="pl-sel-count">0 seleccionados</strong>
+            <button type="button" id="pl-select-all" class="text-btn">Todos</button>
+            <span class="dot-sep">·</span>
+            <button type="button" id="pl-select-none" class="text-btn">Ninguno</button>
+          </div>
+          <div class="pl-search-wrap">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="pl-filter-input" placeholder="Filtrar canciones o videos..." aria-label="Filtrar elementos de la playlist" />
+          </div>
+        </div>
+
+        <div id="pl-items-list" class="pl-items-list" role="list"></div>
+
+        <div id="pl-estimate-strip" class="estimate-strip hidden">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span id="pl-estimate-text" class="mono"></span>
+        </div>
+
+        <div class="cta-area">
+          <button type="button" id="pl-download-btn" class="download-cta">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span id="pl-download-btn-text">Descargar playlist</span>
+          </button>
+
+          <div id="pl-progress-panel" class="progress-panel hidden">
+            <div class="phase-steps" id="pl-phase-steps">
+              <span class="phase-step active" data-step="download"><i></i>Descarga ×3</span>
+              <span class="phase-step" data-step="process"><i></i>Empaquetado ZIP</span>
+              <span class="phase-step" data-step="ready"><i></i>Listo</span>
+            </div>
+            <div class="progress-head">
+              <span id="pl-progress-stage" class="progress-stage">Preparando lote...</span>
+              <span id="pl-progress-percent" class="progress-percent mono">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="pl-progress-fill" class="progress-fill"></div>
+            </div>
+            <div class="progress-foot">
+              <span id="pl-progress-stats" class="progress-stats mono"></span>
+              <div class="progress-actions">
+                <button type="button" id="pl-cancel-btn" class="ghost-btn danger-ghost hidden">Cancelar lote</button>
+                <a id="pl-manual-download-link" class="ghost-btn success-ghost hidden" href="#">Guardar archivo</a>
+              </div>
+            </div>
+            <div id="pl-failed-box" class="pl-failed-box hidden">
+              <div class="pl-failed-head" id="pl-failed-head"></div>
+              <div class="pl-failed-list" id="pl-failed-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Visual Poster Recent Downloads Strip -->
+      <section id="history-section" class="showcase-section hidden">
+        <div class="showcase-head">
+          <h3 class="showcase-title">
+            <span class="title-sticker" aria-hidden="true">🔥</span>
+            <span>Descargas recientes</span>
+          </h3>
+          <button type="button" id="clear-history-btn" class="text-btn">Limpiar historial</button>
+        </div>
+        <div id="history-list" class="poster-strip-grid"></div>
+      </section>
+
+      <!-- Persistent Favorites Strip -->
+      <section id="favorites-section" class="showcase-section hidden">
+        <div class="showcase-head">
+          <h3 class="showcase-title">
+            <span class="title-sticker" aria-hidden="true">💖</span>
+            <span>Tus favoritos</span>
+          </h3>
+          <button type="button" id="clear-favorites-btn" class="text-btn">Limpiar favoritos</button>
+        </div>
+        <div id="favorites-list" class="poster-strip-grid"></div>
+      </section>
+
+      <!-- Interactive Vibe Sticker Deck -->
+      <section id="vibe-explorer-section" class="showcase-section">
+        <div class="showcase-head">
+          <h3 class="showcase-title">
+            <span class="title-sticker" aria-hidden="true">🫧</span>
+            <span>Explora por Vibe · Stickers reactivos</span>
+          </h3>
+          <span class="micro-hint">Elige un ambiente o revienta las burbujas</span>
+        </div>
+        <div class="vibe-cards-grid">
+          <button type="button" class="vibe-card" data-vibe-mood="epica" data-vibe-query="NCS epic music">
+            <div class="vibe-card-top">
+              <span class="vibe-sticker-badge">⚡</span>
+              <span class="vibe-pill mono">NCS / EDM</span>
+            </div>
+            <strong class="vibe-name">Épica &amp; Gaming</strong>
+            <span class="vibe-desc">NCS, Alan Walker, electrónica y adrenalina</span>
+            <span class="vibe-mini-row" aria-hidden="true">⚡ 🔥 👑 🚀</span>
+          </button>
+
+          <button type="button" class="vibe-card" data-vibe-mood="triste" data-vibe-query="musica triste sad song">
+            <div class="vibe-card-top">
+              <span class="vibe-sticker-badge">🥀</span>
+              <span class="vibe-pill mono">SAD / BALADAS</span>
+            </div>
+            <strong class="vibe-name">Triste &amp; Melancólica</strong>
+            <span class="vibe-desc">Desamor, slowed+reverb y baladas de noche</span>
+            <span class="vibe-mini-row" aria-hidden="true">😢 💔 🌧️ 🕯️</span>
+          </button>
+
+          <button type="button" class="vibe-card" data-vibe-mood="alegre" data-vibe-query="happy party pop music">
+            <div class="vibe-card-top">
+              <span class="vibe-sticker-badge">🥳</span>
+              <span class="vibe-pill mono">FIESTA / POP</span>
+            </div>
+            <strong class="vibe-name">Alegre &amp; Buena Vibra</strong>
+            <span class="vibe-desc">Pop, fiesta, ritmos latinos y energía alta</span>
+            <span class="vibe-mini-row" aria-hidden="true">😄 🎉 ☀️ 💃</span>
+          </button>
+
+          <button type="button" class="vibe-card" data-vibe-mood="anime" data-vibe-query="best anime openings">
+            <div class="vibe-card-top">
+              <span class="vibe-sticker-badge">🌸</span>
+              <span class="vibe-pill mono">ANIME / J-ROCK</span>
+            </div>
+            <strong class="vibe-name">Anime &amp; Openings</strong>
+            <span class="vibe-desc">Openings épicos, J-Pop y soundtracks</span>
+            <span class="vibe-mini-row" aria-hidden="true">🌸 ⚔️ ✨ 🎌</span>
+          </button>
+
+          <button type="button" class="vibe-card" data-vibe-mood="phonk" data-vibe-query="brazilian phonk rock gym">
+            <div class="vibe-card-top">
+              <span class="vibe-sticker-badge">💀</span>
+              <span class="vibe-pill mono">PHONK / ROCK</span>
+            </div>
+            <strong class="vibe-name">Phonk &amp; Rock Pesado</strong>
+            <span class="vibe-desc">Drift phonk, metal, gym y bass fuerte</span>
+            <span class="vibe-mini-row" aria-hidden="true">💀 😈 🎸 🔥</span>
+          </button>
+
+          <button type="button" class="vibe-card" data-vibe-mood="chill" data-vibe-query="lofi hip hop chill beats">
+            <div class="vibe-card-top">
+              <span class="vibe-sticker-badge">🌙</span>
+              <span class="vibe-pill mono">CHILL / LO-FI</span>
+            </div>
+            <strong class="vibe-name">Chill &amp; Lo-Fi Nocturno</strong>
+            <span class="vibe-desc">Beats suaves para estudiar o relajarse</span>
+            <span class="vibe-mini-row" aria-hidden="true">🌙 ☕ 🎧 ☁️</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Studio Shortcuts Bento Row -->
+      <section id="studio-tools-section" class="showcase-section">
+        <div class="showcase-head">
+          <h3 class="showcase-title">
+            <span class="title-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line>
+                <line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line>
+                <line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line>
+              </svg>
+            </span>
+            <span>Atajos rápidos</span>
+          </h3>
+          <span class="micro-hint">Herramientas listas en 1 clic</span>
+        </div>
+        <div class="tools-grid">
+          <button type="button" class="tool-card" data-tool-action="playlist">
+            <span class="tool-badge-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <polyline points="2 17 12 22 22 17"></polyline>
+                <polyline points="2 12 12 17 22 12"></polyline>
+              </svg>
+            </span>
+            <div class="tool-body">
+              <div class="tool-top">
+                <strong>Playlists ×3 en ZIP</strong>
+                <span class="tool-chip mono">SPOTIFY &amp; YT</span>
+              </div>
+              <p>Pega una lista completa y baja hasta 100 temas en paralelo con su carátula.</p>
+            </div>
+            <span class="tool-go" aria-hidden="true">→</span>
+          </button>
+
+          <button type="button" class="tool-card" data-tool-action="trim">
+            <span class="tool-badge-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle>
+                <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+                <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+                <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+              </svg>
+            </span>
+            <div class="tool-body">
+              <div class="tool-top">
+                <strong>Recorte Exacto &amp; SRT</strong>
+                <span class="tool-chip mono">DESDE → HASTA</span>
+              </div>
+              <p>Baja solo el coro o fragmento que quieres en MP3/MP4, subtítulos y portada HD.</p>
+            </div>
+            <span class="tool-go" aria-hidden="true">→</span>
+          </button>
+
+          <button type="button" class="tool-card" data-tool-action="chameleon">
+            <span class="tool-badge-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+              </svg>
+            </span>
+            <div class="tool-body">
+              <div class="tool-top">
+                <strong>Fondo &amp; Modo Camaleón</strong>
+                <span class="tool-chip mono" id="tool-chameleon-badge">ACTIVO</span>
+              </div>
+              <p>Pon tu GIF, video o imagen de fondo y toda la paleta se adapta sola.</p>
+            </div>
+            <span class="tool-go" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Clean Consumer Footer -->
+    <footer class="app-footer">
+      <div class="trust-strip">
+        <div class="trust-item">
+          <span class="trust-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </span>
+          <div>
+            <strong>4K 60fps &amp; 320kbps</strong>
+            <span>Calidades reales sin reescalado</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+          </span>
+          <div>
+            <strong>Playlists en ZIP</strong>
+            <span>YouTube y Spotify en paralelo ×3</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle>
+              <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+              <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+              <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+            </svg>
+          </span>
+          <div>
+            <strong>Portada, Recorte y SRT</strong>
+            <span>Carátula JPG y subtítulos al toque</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <polyline points="9 12 11 14 15 10"></polyline>
+            </svg>
+          </span>
+          <div>
+            <strong>100% Gratis y Privado</strong>
+            <span>Sin cuentas ni anuncios molestos</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-credit">
+        <span><strong>OmniDL</strong> · Descargas en alta calidad · Uso personal y responsable</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Floating Mobile Bottom Pill Dock (Shown only <= 760px) -->
+  <nav class="ep-mobile-dock" aria-label="Menú móvil">
+    <button type="button" class="ep-mob-btn active" data-nav="home">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      <span>Inicio</span>
+    </button>
+    <button type="button" class="ep-mob-btn" data-nav="mp3">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+      <span>MP3</span>
+    </button>
+    <button type="button" class="ep-mob-btn" data-nav="mp4">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"></rect><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"></polygon></svg>
+      <span>MP4</span>
+    </button>
+    <button type="button" class="ep-mob-btn" data-nav="favorites">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+      <span>Favoritos</span>
+    </button>
+    <button type="button" class="ep-mob-btn" data-nav="history">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+      <span>Recientes</span>
+    </button>
+  </nav>
+
+  <!-- Studio Settings Modal (with 1-Click Design Switcher: Emoji Pop <-> Anime Flow!) -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card settings-modal-card">
+      <div class="modal-head settings-modal-head">
+        <div class="modal-head-brand">
+          <span class="modal-head-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </span>
+          <div>
+            <h2 id="settings-title">Ajustes de OmniDL</h2>
+            <p class="modal-head-sub">Diseño, ambiente, soniditos y preferencias</p>
+          </div>
+        </div>
+        <button type="button" id="close-settings-btn" class="icon-circle-btn" aria-label="Cerrar ajustes">&times;</button>
+      </div>
+
+      <div class="modal-body settings-body">
+        <!-- Group 1: Visual Style & Design Switcher -->
+        <section class="settings-group" aria-label="Estilo y ambiente">
+          <div class="settings-group-title mono">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"></path>
+            </svg>
+            <span>ESTILO Y AMBIENTE</span>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-lead">
+              <span class="setting-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                  <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                  <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                  <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                </svg>
+              </span>
+              <div class="setting-copy">
+                <strong class="setting-title">Diseño de interfaz</strong>
+                <span class="setting-desc">Cambia al instante sin perder tus datos</span>
+              </div>
+            </div>
+            <div class="seg-mini-group" role="group" aria-label="Selector de diseño">
+              <button type="button" class="seg-mini-btn" data-design-pick="papeldrop">PapelDrop</button>
+              <button type="button" class="seg-mini-btn active" data-design-pick="emoji">Emoji Pop</button>
+              <button type="button" class="seg-mini-btn" data-design-pick="anime">Anime Flow</button>
+            </div>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-lead">
+              <span class="setting-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" opacity="0.22"></path>
+                  <line x1="12" y1="3" x2="12" y2="21"></line>
+                </svg>
+              </span>
+              <div class="setting-copy">
+                <strong class="setting-title">Tema visual</strong>
+                <span class="setting-desc">Nocturno o Crema Claro</span>
+              </div>
+            </div>
+            <div class="seg-mini-group" id="settings-theme-group" role="group" aria-label="Selector de tema">
+              <button type="button" class="seg-mini-btn active" data-theme-pick="dark">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <span>Oscuro</span>
+              </button>
+              <button type="button" class="seg-mini-btn" data-theme-pick="light">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                </svg>
+                <span>Claro</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-lead">
+              <span class="setting-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+              </span>
+              <div class="setting-copy">
+                <strong class="setting-title">Fondo del escenario</strong>
+                <span class="setting-desc" id="settings-bg-summary">Degradado Emoji Pop (Original)</span>
+              </div>
+            </div>
+            <button type="button" id="settings-open-bg-btn" class="ghost-btn setting-action-btn">Personalizar</button>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-lead">
+              <span class="setting-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                </svg>
+              </span>
+              <div class="setting-copy">
+                <div class="setting-title-row">
+                  <strong class="setting-title">Modo Camaleón</strong>
+                  <span class="mini-swatches" aria-hidden="true">
+                    <i style="background: var(--accent)"></i>
+                    <i style="background: var(--accent-2)"></i>
+                    <i style="background: var(--accent-3)"></i>
+                  </span>
+                </div>
+                <span class="setting-desc" id="settings-chameleon-sub">Adapta colores y tarjetas MP3/MP4 a tu fondo</span>
+              </div>
+            </div>
+            <label class="mini-switch">
+              <input type="checkbox" id="settings-chameleon-toggle" checked />
+              <span class="mini-switch-track"><span></span></span>
+            </label>
+          </div>
+
+          <div class="setting-item setting-item-stack">
+            <div class="setting-item-main">
+              <div class="setting-lead">
+                <span class="setting-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="14" r="5"></circle>
+                    <circle cx="17.5" cy="7.5" r="3.5"></circle>
+                    <circle cx="18" cy="16.5" r="2"></circle>
+                  </svg>
+                </span>
+                <div class="setting-copy">
+                  <strong class="setting-title">Burbujas &amp; Stickers flotantes</strong>
+                  <span class="setting-desc">Flotan según el vibe y se revientan al tocarlos</span>
+                </div>
+              </div>
+              <label class="mini-switch">
+                <input type="checkbox" id="settings-bubbles-toggle" checked />
+                <span class="mini-switch-track"><span></span></span>
+              </label>
+            </div>
+            <div class="setting-sub-bar">
+              <span class="inline-icon-text">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="9" cy="14" r="5"></circle>
+                  <circle cx="17.5" cy="7.5" r="3.5"></circle>
+                  <circle cx="18" cy="16.5" r="2"></circle>
+                </svg>
+                <span>Burbujas reventadas: <strong id="settings-pop-total" class="mono">0</strong></span>
+              </span>
+              <button type="button" id="settings-reset-pops" class="text-btn">Reiniciar</button>
+            </div>
+          </div>
+
+          <div class="setting-item" id="settings-ai-mood-row">
+            <div class="setting-lead">
+              <span class="setting-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"></path>
+                </svg>
+              </span>
+              <div class="setting-copy">
+                <div class="setting-title-row">
+                  <strong class="setting-title">Vibe inteligente</strong>
+                  <span class="ai-status-pill mono" id="settings-ai-status">ACTIVO</span>
+                </div>
+                <span class="setting-desc" id="settings-ai-desc">Detecta el ambiente de cada enlace y elige emojis a medida</span>
+              </div>
+            </div>
+            <label class="mini-switch">
+              <input type="checkbox" id="settings-ai-mood-toggle" checked />
+              <span class="mini-switch-track"><span></span></span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Group 2: Audio & SFX -->
+        <section class="settings-group" aria-label="Audio y efectos de sonido">
+          <div class="settings-group-title mono">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <span>SONIDITOS DE INTERFAZ</span>
+          </div>
+
+          <div class="setting-item setting-item-stack">
+            <div class="setting-item-main">
+              <div class="setting-lead">
+                <span class="setting-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                  </svg>
+                </span>
+                <div class="setting-copy">
+                  <strong class="setting-title">Efectos de sonido</strong>
+                  <span class="setting-desc">Burbujas, stickers, botones, favoritos y descargas</span>
+                </div>
+              </div>
+              <label class="mini-switch">
+                <input type="checkbox" id="settings-sound-toggle" checked />
+                <span class="mini-switch-track"><span></span></span>
+              </label>
+            </div>
+
+            <div class="sfx-vol-row" id="settings-sfx-vol-wrap">
+              <div class="sfx-vol-head">
+                <span>Volumen <strong id="settings-sfx-vol-val" class="mono">70%</strong></span>
+                <button type="button" id="settings-sfx-test" class="text-btn sfx-test-btn inline-icon-text">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                  </svg>
+                  <span>Probar</span>
+                </button>
+              </div>
+              <input type="range" id="settings-sfx-vol" min="15" max="100" step="5" value="70" aria-label="Volumen de efectos de sonido" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Group 3: Download Defaults -->
+        <section class="settings-group" aria-label="Preferencias de descarga">
+          <div class="settings-group-title mono">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            <span>DESCARGAS POR DEFECTO</span>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-lead">
+              <span class="setting-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="16" rx="2.5"></rect>
+                  <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"></polygon>
+                </svg>
+              </span>
+              <div class="setting-copy">
+                <strong class="setting-title">Formato al analizar</strong>
+                <span class="setting-desc">Pestaña inicial al cargar enlaces</span>
+              </div>
+            </div>
+            <div class="seg-mini-group" id="settings-default-mode-group" role="group" aria-label="Formato por defecto">
+              <button type="button" class="seg-mini-btn active" data-def-mode="auto">Auto</button>
+              <button type="button" class="seg-mini-btn" data-def-mode="mp4">MP4</button>
+              <button type="button" class="seg-mini-btn" data-def-mode="mp3">MP3</button>
+            </div>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-lead">
+              <span class="setting-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+                  <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+                </svg>
+              </span>
+              <div class="setting-copy">
+                <strong class="setting-title">Calidad MP3 preferida</strong>
+                <span class="setting-desc">Bitrate inicial en música y playlists</span>
+              </div>
+            </div>
+            <div class="seg-mini-group" id="settings-mp3-pref-group" role="group" aria-label="Calidad MP3 preferida">
+              <button type="button" class="seg-mini-btn active" data-mp3-pref="auto">Auto</button>
+              <button type="button" class="seg-mini-btn" data-mp3-pref="192">192k</button>
+              <button type="button" class="seg-mini-btn" data-mp3-pref="320">320k</button>
+            </div>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-lead">
+              <span class="setting-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <circle cx="12" cy="12" r="2.5"></circle>
+                </svg>
+              </span>
+              <div class="setting-copy">
+                <strong class="setting-title">Portada JPG y metadatos</strong>
+                <span class="setting-desc">Incrusta miniatura oficial en MP3 y MP4</span>
+              </div>
+            </div>
+            <label class="mini-switch">
+              <input type="checkbox" id="settings-embed-toggle" checked />
+              <span class="mini-switch-track"><span></span></span>
+            </label>
+          </div>
+
+          <div class="setting-item" id="settings-save-row">
+            <div class="setting-lead">
+              <span class="setting-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                </svg>
+              </span>
+              <div class="setting-copy">
+                <strong class="setting-title">Preguntar dónde guardar</strong>
+                <span class="setting-desc">Abre "Guardar como..." antes de bajar</span>
+              </div>
+            </div>
+            <label class="mini-switch">
+              <input type="checkbox" id="settings-save-toggle" checked />
+              <span class="mini-switch-track"><span></span></span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Compact Local Data Maintenance Bar -->
+        <div class="settings-data-bar">
+          <span class="settings-data-label">Datos locales</span>
+          <div class="settings-data-actions">
+            <button type="button" id="settings-clear-history" class="data-chip-btn">
+              Limpiar historial (<span id="settings-hist-count" class="mono">0</span>)
+            </button>
+            <button type="button" id="settings-clear-favs" class="data-chip-btn">
+              Limpiar favoritos (<span id="settings-fav-count" class="mono">0</span>)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Hero Background Studio Modal -->
+  <div id="bg-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bg-modal-title">
+    <div class="modal-card bg-modal-card">
+      <div class="modal-head">
+        <h2 id="bg-modal-title">Personalizar fondo</h2>
+        <button type="button" id="close-bg-modal-btn" class="icon-circle-btn" aria-label="Cerrar editor de fondo">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <label id="bg-dropzone" class="bg-dropzone" for="bg-file-input">
+          <input
+            type="file"
+            id="bg-file-input"
+            class="sr-file-input"
+            accept="image/*,video/*,.gif,.svg,.webp,.avif,.png,.jpg,.jpeg,.bmp,.ico,.mp4,.webm,.ogv,.ogg,.mov,.m4v"
+          />
+          <span class="bg-drop-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </span>
+          <strong>Arrastra aquí o elige un archivo</strong>
+          <span class="bg-formats-tag mono">GIF · MP4 · WebM · SVG · JPG · PNG · WebP · AVIF</span>
+        </label>
+
+        <div id="bg-current-status" class="bg-status-pill mono">Fondo actual: Emoji Pop (Original)</div>
+        <div id="bg-modal-error" class="bg-modal-error hidden"></div>
+
+        <form id="bg-url-form" class="bg-url-form" autocomplete="off">
+          <input
+            type="url"
+            id="bg-url-input"
+            placeholder="O pega URL directa (https://... .gif, .mp4, .webm, .svg, .jpg, .png)"
+            aria-label="URL directa del fondo"
+          />
+          <button type="submit" id="bg-url-apply-btn" class="ghost-btn bg-apply-btn">Aplicar</button>
+        </form>
+
+        <div class="bg-presets-row">
+          <button type="button" class="bg-preset-btn inline-icon-btn" data-bg-preset="default">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="14" r="5"></circle><circle cx="17.5" cy="7.5" r="3.5"></circle>
+            </svg>
+            <span>Emoji Pop (Original)</span>
+          </button>
+          <button type="button" class="bg-preset-btn inline-icon-btn" data-bg-preset="minimal">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+            </svg>
+            <span>Limpio Minimal</span>
+          </button>
+        </div>
+
+        <div class="chameleon-box">
+          <div class="chameleon-top">
+            <div class="chameleon-info">
+              <strong class="inline-icon-text">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                </svg>
+                <span>Modo Camaleón</span>
+              </strong>
+              <span>Adapta colores, botones y tarjetas MP3/MP4 a tu fondo</span>
+            </div>
+            <label class="mini-switch">
+              <input type="checkbox" id="bg-chameleon-toggle" checked />
+              <span class="mini-switch-track"><span></span></span>
+            </label>
+          </div>
+          <div class="chameleon-swatches-row">
+            <span class="mono" id="chameleon-status-label">Paleta: Coral Pop original</span>
+            <div class="chameleon-swatches" id="chameleon-swatches" aria-hidden="true">
+              <span class="c-swatch" style="background: var(--accent)"></span>
+              <span class="c-swatch" style="background: var(--accent-2)"></span>
+              <span class="c-swatch" style="background: var(--accent-3)"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-sliders-box">
+          <label class="bg-slider-row">
+            <span>Oscurecer para lectura <strong id="bg-dim-val" class="mono">50%</strong></span>
+            <input type="range" id="bg-dim-range" min="0" max="88" step="2" value="50" />
+          </label>
+          <label class="bg-slider-row">
+            <span>Desenfoque (Blur) <strong id="bg-blur-val" class="mono">0px</strong></span>
+            <input type="range" id="bg-blur-range" min="0" max="16" step="1" value="0" />
+          </label>
+          <div class="bg-pos-row">
+            <span>Encuadre</span>
+            <div class="bg-pos-group" id="bg-pos-group">
+              <button type="button" class="bg-pos-btn active" data-bg-pos="center 22%">Arriba</button>
+              <button type="button" class="bg-pos-btn" data-bg-pos="center center">Centro</button>
+              <button type="button" class="bg-pos-btn" data-bg-pos="center 82%">Abajo</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-modal-footer">
+          <button type="button" id="bg-reset-btn" class="ghost-btn danger-ghost">Restaurar original</button>
+          <button type="button" id="bg-done-btn" class="primary-submit bg-done-btn">Listo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Multi-Download Queue Tray -->
+  <aside id="dl-tray" class="dl-tray hidden" aria-label="Bandeja de descargas activas" aria-live="polite">
+    <div class="dl-tray-head" id="dl-tray-head">
+      <div class="dl-tray-title-wrap">
+        <span class="dl-tray-pulse" id="dl-tray-pulse" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </span>
+        <div class="dl-tray-heading">
+          <strong>Descargas</strong>
+          <span id="dl-tray-summary" class="dl-tray-summary mono">0 activas</span>
+        </div>
+      </div>
+      <div class="dl-tray-head-actions">
+        <button type="button" id="dl-tray-clear-btn" class="dl-tray-text-btn hidden" title="Limpiar completadas y canceladas">Limpiar</button>
+        <button type="button" id="dl-tray-toggle-btn" class="dl-tray-icon-btn" title="Minimizar o expandir bandeja" aria-label="Minimizar bandeja" aria-expanded="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <button type="button" id="dl-tray-close-btn" class="dl-tray-icon-btn hidden" title="Cerrar bandeja" aria-label="Cerrar bandeja">&times;</button>
+      </div>
+    </div>
+
+    <div class="dl-tray-mini-bar" id="dl-tray-mini-bar" aria-hidden="true">
+      <div class="dl-tray-mini-fill" id="dl-tray-mini-fill"></div>
+    </div>
+
+    <div class="dl-tray-list" id="dl-tray-list" role="list"></div>
+
+    <div class="dl-tray-foot" id="dl-tray-foot">
+      <span class="dl-tray-tip inline-icon-text">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+        <span>Hasta <strong id="dl-tray-max-slots" class="mono">3</strong> a la vez · Sigue pegando o buscando sin esperar</span>
+      </span>
+    </div>
+  </aside>
+
+  <script src="/static/themes/emoji/app.js?v=1"></script>
+</body>
+</html>

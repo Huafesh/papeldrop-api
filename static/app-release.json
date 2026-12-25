@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "web": {
+    "version": "1.6.0",
+    "build": 53,
+    "notesEs": "Protección completa de zonas seguras (notch, Dynamic Island y horizontal).",
+    "notesEn": "Full safe-area & notch/Dynamic Island protection in portrait and landscape."
+  },
+  "android": {
+    "latestVersionCode": 6,
+    "latestVersionName": "1.5.0",
+    "releasedAt": "2026-12-25T00:00:00Z",
+    "graceDays": 15,
+    "apkUrl": "https://github.com/TU-USUARIO/papeldrop/releases/latest/download/app-arm64-v8a-debug.apk",
+    "releaseNotesEs": [
+      "SplashScreen nativo de Android 12+ con bienvenida suave",
+      "5 pantallas dedicadas y vibración háptica diferenciada",
+      "Sistema OTA (yt-dlp y textos) + actualizaciones APK con 15 días de gracia"
+    ],
+    "releaseNotesEn": [
+      "Official Android 12+ SplashScreen with smooth welcome handoff",
+      "5 dedicated screens & tactile haptic feedback",
+      "Hot OTA (yt-dlp & config) + major APK updates with 15-day grace period"
+    ]
+  },
+  "ota": {
+    "configVersion": 1,
+    "ytDlpAutoUpdate": true,
+    "announcementEs": "",
+    "announcementEn": "",
+    "welcomeMessageEs": "¡Bienvenido! Listo para recortar ✂️",
+    "welcomeMessageEn": "Welcome! Ready to clip ✂️",
+    "supportedPlatforms": [
+      "YouTube",
+      "Spotify",
+      "TikTok",
+      "Instagram",
+      "SoundCloud",
+      "X / Twitter"
+    ],
+    "featureFlags": {
+      "showSubtitles": true,
+      "showMediaPreview": true,
+      "showQuickFavorites": true
+    }
+  }
+}

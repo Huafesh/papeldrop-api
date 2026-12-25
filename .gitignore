@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+downloads_tmp/
+cookies.txt
+.env
+.omnidl_stats.json
+.firebase/
+firebase_public/
+hf_space_deploy/
+cloudflare-worker/node_modules/
+cloudflare-worker/.wrangler/
+Servidor

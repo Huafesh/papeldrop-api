@@ -1,0 +1,15 @@
+.venv
+__pycache__
+*.pyc
+downloads_tmp
+.git
+.env
+.firebase
+firebase_public
+hf_space_deploy
+cloudflare-worker
+cookies.txt
+start.bat
+start-public.bat
+deploy-firebase.bat
+Servidor

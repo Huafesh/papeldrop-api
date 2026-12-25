@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#192142" />
+      <stop offset="100%" stop-color="#0d1226" />
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(126,198,255,0.22)" stroke-width="1" />
+    </pattern>
+    <linearGradient id="btnG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffae42" />
+      <stop offset="55%" stop-color="#ff7314" />
+      <stop offset="100%" stop-color="#d94800" />
+    </linearGradient>
+    <linearGradient id="cdG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e2e8f0" />
+      <stop offset="30%" stop-color="#9be7ff" />
+      <stop offset="60%" stop-color="#ffb8e6" />
+      <stop offset="100%" stop-color="#fff29c" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#desk)" />
+  <circle cx="140" cy="140" r="220" fill="#7c5cff" opacity="0.24" />
+  <circle cx="1060" cy="490" r="240" fill="#ff4ea6" opacity="0.22" />
+  <!-- Notebook Sheet -->
+  <rect x="110" y="55" width="980" height="520" rx="16" fill="#17203d" stroke="#5c76b2" stroke-width="3" />
+  <rect x="110" y="55" width="980" height="520" rx="16" fill="url(#grid)" />
+  <line x1="196" y1="55" x2="196" y2="575" stroke="rgba(255,118,174,0.55)" stroke-width="3" />
+  <!-- Glossy Badge -->
+  <rect x="240" y="112" width="240" height="44" rx="22" fill="#e6297b" stroke="#ffffff" stroke-width="2" />
+  <text x="360" y="141" text-anchor="middle" fill="#ffffff" font-family="Trebuchet MS, sans-serif" font-size="22" font-weight="700">★ PAPELDROP ★</text>
+  <!-- Title -->
+  <text x="240" y="245" fill="#ffffff" font-family="Trebuchet MS, sans-serif" font-size="64" font-weight="800">Baja tus MP3 y MP4</text>
+  <text x="240" y="322" fill="#9bd8ff" font-family="Trebuchet MS, sans-serif" font-size="56" font-weight="700">pegando el link en tu cuaderno</text>
+  <text x="240" y="388" fill="#c2d2f0" font-family="Segoe UI, sans-serif" font-size="26">Audio hasta 320 kbps · Video hasta 4K · Recorte exacto · Stickers vintage</text>
+  <!-- Glossy CTA Pill -->
+  <rect x="240" y="440" width="330" height="68" rx="18" fill="url(#btnG)" stroke="#ffffff" stroke-width="2" />
+  <text x="405" y="483" text-anchor="middle" fill="#ffffff" font-family="Trebuchet MS, sans-serif" font-size="28" font-weight="800">✂ Analizar &amp; Bajar</text>
+  <!-- Iridescent CD-R -->
+  <circle cx="965" cy="215" r="88" fill="url(#cdG)" stroke="#ffffff" stroke-width="5" />
+  <circle cx="965" cy="215" r="24" fill="#17203d" stroke="#ffffff" stroke-width="4" />
+</svg>
