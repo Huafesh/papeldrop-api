@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "web": {
-    "version": "1.6.6",
-    "build": 59,
-    "notesEs": "Nueva sección Info (Huafesh), 14+ plataformas destacadas (Threads, Kwai, Facebook, Pinterest, Snapchat, DailyMotion, BlueSky, OK.ru) y pie limpio.",
-    "notesEn": "New Info section (Huafesh), 14+ featured platforms (Threads, Kwai, Facebook, Pinterest, Snapchat, DailyMotion, BlueSky, OK.ru), and cleaner footer."
+    "version": "1.6.7",
+    "build": 60,
+    "notesEs": "Ajuste fino de breakpoints responsivos en la barra superior para todos los anchos (incluso con Instalar App y descargas activas).",
+    "notesEn": "Refined topbar responsive breakpoints across all screen widths (even with Install App and active downloads visible)."
   },
   "android": {
     "latestVersionCode": 6,

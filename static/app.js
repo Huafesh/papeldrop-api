@@ -5792,7 +5792,7 @@
   window.addEventListener("online", () => syncOfflineUI(true));
   window.addEventListener("offline", () => syncOfflineUI(false));
 
-  const WEB_CLIENT_BUILD = 59;
+  const WEB_CLIENT_BUILD = 60;
   let otaCheckInFlight = false;
   let lastOtaCheckTs = 0;
 
