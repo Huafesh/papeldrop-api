@@ -126,21 +126,44 @@ def get_js_runtimes() -> dict[str, dict[str, str]]:
     return runtimes
 
 
+def _writable_cookies_copy(src: Path) -> str:
+    """Copy a read-only cookies file (e.g. Render /etc/secrets/cookies.txt) to writable /tmp
+    because yt-dlp writes updated session cookies back to cookiefile on exit."""
+    tmp_cookies = Path(tempfile.gettempdir()) / "omnidl_cookies.txt"
+    try:
+        need_copy = (
+            not tmp_cookies.is_file()
+            or tmp_cookies.stat().st_size == 0
+            or src.stat().st_mtime > tmp_cookies.stat().st_mtime
+        )
+        if need_copy:
+            shutil.copyfile(src, tmp_cookies)
+            try:
+                os.chmod(tmp_cookies, 0o600)
+            except OSError:
+                pass
+        return str(tmp_cookies)
+    except OSError as exc:
+        logger.warning("Failed to stage writable cookies copy from %s: %s", src, exc)
+        return str(src)
+
+
 def get_cookies_file() -> str | None:
     """Resolve optional Netscape cookies.txt for authenticated yt-dlp extraction.
 
     Priority:
-    1. COOKIES_FILE env var path
-    2. Render Secret File (/etc/secrets/cookies.txt)
+    1. COOKIES_FILE env var path (copied to writable /tmp if read-only)
+    2. Render Secret File (/etc/secrets/cookies.txt -> copied to writable /tmp)
     3. COOKIES_TXT_B64 or COOKIES_TXT env var (written to temp file once)
     4. Local ./cookies.txt
     """
     if COOKIES_FILE and Path(COOKIES_FILE).is_file():
-        return COOKIES_FILE
+        p = Path(COOKIES_FILE)
+        return _writable_cookies_copy(p) if not os.access(p, os.W_OK) else str(p)
 
     render_secret = Path("/etc/secrets/cookies.txt")
     if render_secret.is_file() and render_secret.stat().st_size > 0:
-        return str(render_secret)
+        return _writable_cookies_copy(render_secret)
 
     raw_b64 = os.getenv("COOKIES_TXT_B64", "").strip()
     raw_txt = os.getenv("COOKIES_TXT", "").strip()
