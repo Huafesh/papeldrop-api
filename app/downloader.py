@@ -1071,8 +1071,12 @@ def translate_ytdlp_error(exc: Exception) -> str:
     low = raw.lower()
     if "unsupported url" in low:
         return "Este enlace no es compatible o no contiene un video/audio público descargable."
-    if "sign in to confirm" in low or "not a bot" in low:
-        return "La plataforma solicitó verificación anti-bot. Si esto ocurre en un servidor, configura cookies.txt."
+    if "sign in to confirm" in low or "not a bot" in low or "this content isn't available" in low or "content isn’t available" in low:
+        return (
+            "YouTube restringió temporalmente la IP del servidor en la nube. "
+            "Configura cookies.txt en Render (/etc/secrets/cookies.txt o COOKIES_TXT_B64), "
+            "o usa la app de Android / tu servidor local."
+        )
     if "login required" in low or "private" in low or "members-only" in low or "subscribers" in low:
         return "Este contenido es privado o requiere iniciar sesión en la plataforma."
     if "geo" in low or "not available in your country" in low:
@@ -1115,6 +1119,7 @@ def _base_ydl_opts() -> dict[str, Any]:
         "retries": 3,
         "fragment_retries": 3,
         "nocheckcertificate": False,
+        "extractor_args": {"youtube": {"skip": ["translated_subs"]}},
     }
     ffmpeg_loc = get_ffmpeg_location()
     if ffmpeg_loc:

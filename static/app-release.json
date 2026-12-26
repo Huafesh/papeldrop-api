@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "web": {
     "version": "1.6.7",
-    "build": 60,
-    "notesEs": "Ajuste fino de breakpoints responsivos en la barra superior para todos los anchos (incluso con Instalar App y descargas activas).",
-    "notesEn": "Refined topbar responsive breakpoints across all screen widths (even with Install App and active downloads visible)."
+    "build": 61,
+    "notesEs": "Soporte de Deno 2 y cookies.txt en Render, mensajes claros y texto de Info actualizado.",
+    "notesEn": "Deno 2 & Render cookies.txt support, clearer error messages, and updated Info copy."
   },
   "android": {
     "latestVersionCode": 6,

@@ -25,6 +25,7 @@ from .config import (
     RATE_LIMIT_DOWNLOAD_PER_MIN,
     RATE_LIMIT_INFO_PER_MIN,
     STATIC_DIR,
+    get_cookies_file,
     get_ffmpeg_location,
     get_js_runtimes,
 )
@@ -167,6 +168,7 @@ async def health() -> dict:
         "yt_dlp_version": yt_dlp.version.__version__,
         "ffmpeg_available": get_ffmpeg_location() is not None,
         "js_runtimes": list(get_js_runtimes().keys()),
+        "cookies_configured": bool(get_cookies_file()),
         "playlist_concurrency": PLAYLIST_CONCURRENCY,
         "max_concurrent_jobs": MAX_CONCURRENT_JOBS,
         "ai_mood_available": is_ai_mood_configured(),

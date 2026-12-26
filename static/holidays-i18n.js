@@ -814,7 +814,7 @@
       info_feat_6: "🔒 Privado · Sin anuncios",
       info_creator_badge: "★ Único creador",
       info_creator_role: "Único creador, diseñador y desarrollador de todo PapelDrop (Web y App).",
-      info_creator_quote: "“Hecho desde cero con estilo de cuaderno, buena música y cero complicaciones ✂️🎧”",
+      info_creator_quote: "“Hecho desde cero con buena música y cero complicaciones ✂️🎧”",
       info_footer_btn: "ℹ️ Info · Huafesh",
     },
     en: {
@@ -1014,7 +1014,7 @@
       info_feat_6: "🔒 Private · Ad-free",
       info_creator_badge: "★ Sole Creator",
       info_creator_role: "Sole creator, designer, and developer of all of PapelDrop (Web & App).",
-      info_creator_quote: "“Built from scratch with notebook vibes, great music, and zero bloat ✂️🎧”",
+      info_creator_quote: "“Built from scratch with great music and zero bloat ✂️🎧”",
       info_footer_btn: "ℹ️ Info · Huafesh",
     },
   };

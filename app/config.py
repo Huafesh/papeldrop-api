@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import logging
 import os
 import shutil
@@ -126,8 +127,41 @@ def get_js_runtimes() -> dict[str, dict[str, str]]:
 
 
 def get_cookies_file() -> str | None:
+    """Resolve optional Netscape cookies.txt for authenticated yt-dlp extraction.
+
+    Priority:
+    1. COOKIES_FILE env var path
+    2. Render Secret File (/etc/secrets/cookies.txt)
+    3. COOKIES_TXT_B64 or COOKIES_TXT env var (written to temp file once)
+    4. Local ./cookies.txt
+    """
     if COOKIES_FILE and Path(COOKIES_FILE).is_file():
         return COOKIES_FILE
+
+    render_secret = Path("/etc/secrets/cookies.txt")
+    if render_secret.is_file() and render_secret.stat().st_size > 0:
+        return str(render_secret)
+
+    raw_b64 = os.getenv("COOKIES_TXT_B64", "").strip()
+    raw_txt = os.getenv("COOKIES_TXT", "").strip()
+    if raw_b64 or raw_txt:
+        tmp_cookies = Path(tempfile.gettempdir()) / "omnidl_cookies.txt"
+        try:
+            content = (
+                base64.b64decode(raw_b64).decode("utf-8", errors="ignore")
+                if raw_b64
+                else raw_txt.replace("\\n", "\n")
+            )
+            if content.strip():
+                tmp_cookies.write_text(content, encoding="utf-8")
+                try:
+                    os.chmod(tmp_cookies, 0o600)
+                except OSError:
+                    pass
+                return str(tmp_cookies)
+        except Exception as exc:
+            logger.warning("Failed to decode COOKIES_TXT env var: %s", exc)
+
     default_cookies = BASE_DIR / "cookies.txt"
     if default_cookies.is_file():
         return str(default_cookies)

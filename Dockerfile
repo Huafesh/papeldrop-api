@@ -1,3 +1,5 @@
+FROM denoland/deno:bin-2.1.4 AS deno_bin
+
 FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -11,19 +13,22 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     HOME=/home/user \
     XDG_CACHE_HOME=/tmp/.cache
 
-# Install system FFmpeg + Node.js (JS runtime for yt-dlp YouTube extractors)
+# Official Deno 2 runtime (recommended by yt-dlp EJS for YouTube extraction)
+COPY --from=deno_bin /deno /usr/local/bin/deno
+
+# Install system FFmpeg + CA certs
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends ffmpeg nodejs ca-certificates && \
+    apt-get install -y --no-install-recommends ffmpeg ca-certificates && \
     rm -rf /var/lib/apt/lists/*
 
-# Hugging Face Spaces runs Docker containers as UID 1000
+# Hugging Face Spaces / Render container runs cleanly as non-root UID 1000
 RUN useradd -m -u 1000 user
 
 WORKDIR /app
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
+    pip install --no-cache-dir --upgrade -r requirements.txt
 
 COPY --chown=user:user app ./app
 COPY --chown=user:user static ./static
