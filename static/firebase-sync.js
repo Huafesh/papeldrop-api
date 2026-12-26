@@ -5,7 +5,8 @@
  *   users/{uid}/sync/favorites  -> { items: [...], updatedAt }
  *   users/{uid}/sync/history    -> { items: [...], updatedAt }
  *   users/{uid}/sync/pending    -> { items: [...], updatedAt }
- *   users/{uid}/sync/stickers   -> { defaults: [...], extras: [...], updatedAt }
+ *   users/{uid}/sync/stickers   -> { defaults: [...], extras: [...], mobileStickers?: [...], updatedAt }
+ *   users/{uid}/sync/doodles    -> { strokes: [{ id, penKey, pts: [...] }], updatedAt }
  *   users/{uid}/sync/prefs      -> { paper, lang, holidayMode, poppedTotal, updatedAt }
  */
 (() => {
@@ -38,6 +39,7 @@
     onRemoteHistory: null,
     onRemotePrefs: null,
     onRemoteStickers: null,
+    onRemoteDoodles: null,
     onRemotePending: null,
   };
   let pushTimers = {};
@@ -83,6 +85,7 @@
     const histRef = fsMod.doc(fbDb, "users", uid, "sync", "history");
     const prefsRef = fsMod.doc(fbDb, "users", uid, "sync", "prefs");
     const stickersRef = fsMod.doc(fbDb, "users", uid, "sync", "stickers");
+    const doodlesRef = fsMod.doc(fbDb, "users", uid, "sync", "doodles");
     const pendingRef = fsMod.doc(fbDb, "users", uid, "sync", "pending");
 
     unsubs.push(
@@ -120,10 +123,22 @@
         if (!snap.exists()) return;
         const data = snap.data() || {};
         if (typeof callbacks.onRemoteStickers === "function") {
-          callbacks.onRemoteStickers({
-            defaults: Array.isArray(data.defaults) ? data.defaults : [],
-            extras: Array.isArray(data.extras) ? data.extras : [],
-          });
+          if (Array.isArray(data.defaults) || Array.isArray(data.extras)) {
+            callbacks.onRemoteStickers({
+              defaults: Array.isArray(data.defaults) ? data.defaults : [],
+              extras: Array.isArray(data.extras) ? data.extras : [],
+            });
+          }
+        }
+      }, () => {})
+    );
+
+    unsubs.push(
+      fsMod.onSnapshot(doodlesRef, (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data() || {};
+        if (Array.isArray(data.strokes) && typeof callbacks.onRemoteDoodles === "function") {
+          callbacks.onRemoteDoodles(data.strokes);
         }
       }, () => {})
     );
@@ -197,6 +212,36 @@
         }))
       : [];
     return { defaults, extras };
+  }
+
+  function sanitizeDoodles(strokes) {
+    if (!Array.isArray(strokes)) return [];
+    const allowedPens = new Set(["bic-blue", "bic-red", "highlighter", "pink", "hl-yellow", "hl-pink"]);
+    const out = [];
+    for (const s of strokes.slice(-120)) {
+      if (!s || typeof s !== "object") continue;
+      let pen = String(s.penKey || "bic-blue");
+      if (pen === "hl-yellow") pen = "highlighter";
+      if (pen === "hl-pink") pen = "pink";
+      if (!allowedPens.has(pen)) pen = "bic-blue";
+      const rawPts = Array.isArray(s.pts) ? s.pts : [];
+      if (rawPts.length < 4) continue;
+      const pts = [];
+      const limit = Math.min(rawPts.length - (rawPts.length % 2), 180);
+      for (let i = 0; i < limit; i += 2) {
+        const x = Math.max(0, Math.min(1, Number(rawPts[i]) || 0));
+        const y = Math.max(0, Math.min(1, Number(rawPts[i + 1]) || 0));
+        pts.push(Math.round(x * 10000) / 10000, Math.round(y * 10000) / 10000);
+      }
+      if (pts.length >= 4) {
+        out.push({
+          id: String(s.id || `dr-${Date.now()}-${out.length}`).slice(0, 64),
+          penKey: pen,
+          pts,
+        });
+      }
+    }
+    return out;
   }
 
   function sanitizePending(list) {
@@ -301,11 +346,131 @@
       scheduleWrite("stickers", sanitizeStickers(data), 750);
     },
 
+    pushDoodles(strokes) {
+      if (!Array.isArray(strokes)) return;
+      scheduleWrite("doodles", { strokes: sanitizeDoodles(strokes) }, 750);
+    },
+
     pushPending(list) {
       scheduleWrite("pending", { items: sanitizePending(list) }, 650);
     },
 
-    async forceSyncNow({ favorites, history, prefs, stickers, pending }) {
+    async mergeOnSignIn({ favorites, history, prefs, stickers, doodles, pending }) {
+      if (!currentUser || !fbDb || !fsMod) return null;
+      const uid = currentUser.uid;
+      const refs = {
+        favorites: fsMod.doc(fbDb, "users", uid, "sync", "favorites"),
+        history: fsMod.doc(fbDb, "users", uid, "sync", "history"),
+        prefs: fsMod.doc(fbDb, "users", uid, "sync", "prefs"),
+        stickers: fsMod.doc(fbDb, "users", uid, "sync", "stickers"),
+        doodles: fsMod.doc(fbDb, "users", uid, "sync", "doodles"),
+        pending: fsMod.doc(fbDb, "users", uid, "sync", "pending"),
+      };
+      const [favSnap, histSnap, prefsSnap, stSnap, ddSnap, pendSnap] = await Promise.all([
+        fsMod.getDoc(refs.favorites),
+        fsMod.getDoc(refs.history),
+        fsMod.getDoc(refs.prefs),
+        fsMod.getDoc(refs.stickers),
+        fsMod.getDoc(refs.doodles),
+        fsMod.getDoc(refs.pending),
+      ]);
+
+      // 1. Merge Favorites (union by sourceUrl)
+      const remFavs = favSnap.exists() && Array.isArray(favSnap.data().items) ? favSnap.data().items : [];
+      const seenFav = new Set();
+      const mergedFavs = [];
+      for (const f of [...remFavs, ...(favorites || [])]) {
+        if (!f || !f.sourceUrl || seenFav.has(f.sourceUrl)) continue;
+        seenFav.add(f.sourceUrl);
+        mergedFavs.push(sanitizeFavorite(f));
+        if (mergedFavs.length >= 40) break;
+      }
+
+      // 2. Merge History (union by id|name|createdAt, newest first)
+      const remHist = histSnap.exists() && Array.isArray(histSnap.data().items) ? histSnap.data().items : [];
+      const seenHist = new Set();
+      const mergedHist = [];
+      for (const h of [...remHist, ...(history || [])]) {
+        if (!h || !h.name) continue;
+        const k = `${h.id || ""}|${h.name}|${h.createdAt || ""}`;
+        if (seenHist.has(k)) continue;
+        seenHist.add(k);
+        mergedHist.push(sanitizeHistoryItem(h));
+      }
+      mergedHist.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+      const finalHist = mergedHist.slice(0, 60);
+
+      // 3. Merge Pending Links (union)
+      const remPend = pendSnap.exists() && Array.isArray(pendSnap.data().items) ? pendSnap.data().items : [];
+      const mergedPend = sanitizePending([...remPend, ...(pending || [])]);
+
+      // 4. Merge Stickers (remote + local extras union; remote defaults if moved else local)
+      const locSt = sanitizeStickers(stickers || {});
+      const remStRaw = stSnap.exists() ? (stSnap.data() || {}) : {};
+      const remSt = sanitizeStickers({ defaults: remStRaw.defaults, extras: remStRaw.extras });
+      const remHasMovedDefaults = remSt.defaults.some((d) => Math.abs(d.tx) > 0.5 || Math.abs(d.ty) > 0.5);
+      const mergedDefaults = remHasMovedDefaults ? remSt.defaults : (locSt.defaults.length ? locSt.defaults : remSt.defaults);
+      const seenEx = new Set();
+      const mergedExtras = [];
+      for (const ex of [...remSt.extras, ...locSt.extras]) {
+        const k = `${ex.key}|${ex.left}|${ex.top}|${Math.round(ex.tx)}|${Math.round(ex.ty)}`;
+        if (seenEx.has(k)) continue;
+        seenEx.add(k);
+        mergedExtras.push(ex);
+        if (mergedExtras.length >= 50) break;
+      }
+      const mergedStickers = { defaults: mergedDefaults, extras: mergedExtras };
+
+      // 5. Merge Doodles (union by id — preserves BOTH cloud & pre-login strokes!)
+      const remDd = ddSnap.exists() && Array.isArray(ddSnap.data().strokes) ? sanitizeDoodles(ddSnap.data().strokes) : [];
+      const locDd = sanitizeDoodles(doodles || []);
+      const seenDd = new Set();
+      const mergedDoodles = [];
+      for (const s of [...remDd, ...locDd]) {
+        if (!s || !s.id || seenDd.has(s.id)) continue;
+        seenDd.add(s.id);
+        mergedDoodles.push(s);
+      }
+      const finalDoodles = mergedDoodles.slice(-120);
+
+      // 6. Merge Prefs (keep existing cloud theme/lang if present, else local; poppedTotal = max)
+      const remPrefs = prefsSnap.exists() ? (prefsSnap.data() || {}) : null;
+      const locPrefs = prefs || {};
+      const mergedPrefs = {
+        paper: String((remPrefs && remPrefs.paper) || locPrefs.paper || "escolar"),
+        lang: ((remPrefs && remPrefs.lang) || locPrefs.lang) === "en" ? "en" : "es",
+        holidayMode: ((remPrefs && remPrefs.holidayMode) || locPrefs.holidayMode) === "global" ? "global" : "regional",
+        poppedTotal: Math.max(
+          Math.max(0, Math.floor(Number(remPrefs && remPrefs.poppedTotal) || 0)),
+          Math.max(0, Math.floor(Number(locPrefs.poppedTotal) || 0))
+        ),
+      };
+
+      const now = Date.now();
+      const writes = [
+        fsMod.setDoc(refs.favorites, { items: mergedFavs, updatedAt: now }, { merge: true }),
+        fsMod.setDoc(refs.history, { items: finalHist, updatedAt: now }, { merge: true }),
+        fsMod.setDoc(refs.prefs, { ...mergedPrefs, updatedAt: now }, { merge: true }),
+        fsMod.setDoc(refs.pending, { items: mergedPend, updatedAt: now }, { merge: true }),
+      ];
+      if (mergedStickers.extras.length > 0 || mergedStickers.defaults.some((d) => Math.abs(d.tx) > 0.5 || Math.abs(d.ty) > 0.5) || stSnap.exists()) {
+        writes.push(fsMod.setDoc(refs.stickers, { ...mergedStickers, updatedAt: now }, { merge: true }));
+      }
+      if (finalDoodles.length > 0 || ddSnap.exists()) {
+        writes.push(fsMod.setDoc(refs.doodles, { strokes: finalDoodles, updatedAt: now }, { merge: true }));
+      }
+      await Promise.all(writes);
+      return {
+        favorites: mergedFavs,
+        history: finalHist,
+        prefs: mergedPrefs,
+        stickers: mergedStickers,
+        doodles: finalDoodles,
+        pending: mergedPend,
+      };
+    },
+
+    async forceSyncNow({ favorites, history, prefs, stickers, doodles, pending }) {
       if (!currentUser || !fbDb || !fsMod) return false;
       const uid = currentUser.uid;
       const writes = [
@@ -315,6 +480,9 @@
       ];
       if (stickers && typeof stickers === "object") {
         writes.push(fsMod.setDoc(fsMod.doc(fbDb, "users", uid, "sync", "stickers"), { ...sanitizeStickers(stickers), updatedAt: Date.now() }, { merge: true }));
+      }
+      if (Array.isArray(doodles)) {
+        writes.push(fsMod.setDoc(fsMod.doc(fbDb, "users", uid, "sync", "doodles"), { strokes: sanitizeDoodles(doodles), updatedAt: Date.now() }, { merge: true }));
       }
       if (Array.isArray(pending)) {
         writes.push(fsMod.setDoc(fsMod.doc(fbDb, "users", uid, "sync", "pending"), { items: sanitizePending(pending), updatedAt: Date.now() }, { merge: true }));

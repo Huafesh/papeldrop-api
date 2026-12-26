@@ -23,7 +23,7 @@
   <script>
     (function(){try{var p=localStorage.getItem("papeldrop13_paper")||"escolar";var c={escolar:"#c9a77d",tumblr:"#0f1324",kawaii:"#e7b8d4",bloc:"#7a5a3a"};if(!c[p])p="escolar";var autoBg={escolar:"desk",tumblr:"sky",kawaii:"clouds",bloc:"wallpaper"};var mBg=localStorage.getItem("papeldrop_bg_mode")||"auto";var bg=(mBg==="sky"||mBg==="desk"||mBg==="clouds"||mBg==="wallpaper"||mBg==="clean")?mBg:autoBg[p];document.documentElement.setAttribute("data-paper",p);document.documentElement.setAttribute("data-bg-boot",bg);document.documentElement.style.backgroundColor=c[p];var m=document.getElementById("meta-theme-color");if(m)m.setAttribute("content",c[p]);}catch(_){}})();
   </script>
-  <link rel="stylesheet" href="/static/styles.css?v=53" />
+  <link rel="stylesheet" href="/static/styles.css?v=59" />
 </head>
 <body data-paper="escolar" data-design="papeldrop">
   <script>(function(){var p=document.documentElement.getAttribute("data-paper");if(p)document.body.setAttribute("data-paper",p);})();</script>
@@ -318,6 +318,24 @@
           <span class="tool-label" data-i18n="cloud_btn_label">Cuenta</span>
           <span id="cloud-dot" class="cloud-status-dot" aria-hidden="true"></span>
         </button>
+        <button type="button" id="btn-info-toggle" class="gel-mini-btn gel-mini-info" aria-expanded="false" aria-controls="info-drawer" data-i18n-title="info_btn_tip" title="Info · Acerca de PapelDrop y su creador">
+          <span class="info-btn-glyph" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+              <defs>
+                <linearGradient id="info-gloss" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#7dd3fc"/>
+                  <stop offset="52%" stop-color="#2563eb"/>
+                  <stop offset="100%" stop-color="#1d4ed8"/>
+                </linearGradient>
+              </defs>
+              <circle cx="12" cy="12" r="9.5" fill="url(#info-gloss)" stroke="#1e3a8a" stroke-width="1.4"/>
+              <ellipse cx="12" cy="7.2" rx="6.2" ry="3.1" fill="#ffffff" opacity="0.32"/>
+              <circle cx="12" cy="8.1" r="1.25" fill="#ffffff"/>
+              <path d="M12 11.2v5.2" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="tool-label" data-i18n="info_btn_label">Info</span>
+        </button>
         <a href="#libreta-historial" class="gel-mini-btn" title="Mis descargas guardadas">
           <span data-e2013="cd" data-size="17"></span>
           <span id="history-count-badge" class="glossy-count">0</span>
@@ -453,6 +471,62 @@
             <button type="button" id="btn-cloud-signout" class="gel-mini-btn" data-i18n="cloud_signout">Cerrar sesión</button>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Info & Sole Creator Drawer -->
+    <div id="info-drawer" class="info-drawer" hidden>
+      <div class="bubble-drawer-head">
+        <div>
+          <strong data-i18n="info_title">ℹ️ Info · Acerca de PapelDrop</strong>
+          <span class="hand-sub" data-i18n="info_sub">Todo sobre el cuaderno multimedia y su único creador</span>
+        </div>
+        <div class="sticker-drawer-btns">
+          <span class="info-version-pill">PapelDrop Web v1.6.6</span>
+          <button type="button" id="btn-close-info" class="gel-mini-btn" aria-label="Cerrar">✕</button>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <section class="info-about-card">
+          <h3 class="info-card-heading" data-i18n="info_about_title">✂️ ¿Qué es PapelDrop?</h3>
+          <p class="info-about-desc" data-i18n="info_about_desc">
+            PapelDrop es un descargador multimedia de audio y video. Convierte y guarda enlaces de YouTube, Spotify, TikTok, Instagram, SoundCloud y más en MP3 de hasta 320 kbps o MP4 hasta 4K, con recortador exacto por segundos, playlists completas en ZIP, portadas HD, subtítulos, stickers arrastrables y libreta sincronizada en la nube — sin anuncios ni programas pesados.
+          </p>
+          <div class="info-feat-list">
+            <span class="info-feat-pill" data-i18n="info_feat_1">🎧 MP3 320 kbps</span>
+            <span class="info-feat-pill" data-i18n="info_feat_2">🎬 MP4 hasta 4K</span>
+            <span class="info-feat-pill" data-i18n="info_feat_3">📼 Playlists ZIP ×3</span>
+            <span class="info-feat-pill" data-i18n="info_feat_4">✂️ Recorte exacto</span>
+            <span class="info-feat-pill" data-i18n="info_feat_5">💬 Portadas HD &amp; SRT</span>
+            <span class="info-feat-pill" data-i18n="info_feat_6">🔒 Privado · Sin anuncios</span>
+          </div>
+        </section>
+
+        <section class="info-creator-card">
+          <div class="info-polaroid">
+            <div class="info-polaroid-tape" aria-hidden="true"></div>
+            <div class="info-polaroid-photo">
+              <img
+                src="/static/assets/creator-huafesh.jpg"
+                alt="Huafesh — Único creador de PapelDrop"
+                loading="lazy"
+              />
+            </div>
+            <div class="info-polaroid-cap">Huafesh ★</div>
+          </div>
+
+          <div class="info-creator-meta">
+            <span class="info-creator-badge" data-i18n="info_creator_badge">★ Único creador</span>
+            <h3 class="info-creator-name">Huafesh</h3>
+            <p class="info-creator-role" data-i18n="info_creator_role">
+              Único creador, diseñador y desarrollador de todo PapelDrop (Web y App).
+            </p>
+            <p class="info-creator-quote" data-i18n="info_creator_quote">
+              “Hecho desde cero con estilo de cuaderno, buena música y cero complicaciones ✂️🎧”
+            </p>
+          </div>
+        </section>
       </div>
     </div>
 
@@ -981,13 +1055,21 @@
             <span class="bic-section-kicker" data-i18n="plat_kicker">Toca una plataforma para pegar tu link ♥</span>
             <div class="platform-badges">
               <button type="button" class="plat-badge plat-yt" data-plat-name="YouTube" data-plat-hint="Pega un link de YouTube (video, Shorts o playlist)..."><span data-e2013="clapper" data-size="18"></span> YouTube</button>
-              <button type="button" class="plat-badge plat-sc" style="background:linear-gradient(180deg,#34d973 0%,#128c41 100%);" data-plat-name="Spotify" data-plat-hint="Pega un link de Spotify (canción, álbum o playlist)..."><span data-e2013="headphones" data-size="18"></span> Spotify</button>
+              <button type="button" class="plat-badge plat-sp" data-plat-name="Spotify" data-plat-hint="Pega un link de Spotify (canción, álbum o playlist)..."><span data-e2013="headphones" data-size="18"></span> Spotify</button>
               <button type="button" class="plat-badge plat-tt" data-plat-name="TikTok" data-plat-hint="Pega un enlace de TikTok (sin marca de agua)..."><span data-e2013="music" data-size="18"></span> TikTok</button>
               <button type="button" class="plat-badge plat-ig" data-plat-name="Instagram" data-plat-hint="Pega un enlace de Instagram (Reel o video)..."><span data-e2013="heart_sparkle" data-size="18"></span> Instagram</button>
-              <button type="button" class="plat-badge plat-sc" data-plat-name="SoundCloud" data-plat-hint="Pega una pista o playlist de SoundCloud..."><span data-e2013="fire" data-size="18"></span> SoundCloud</button>
-              <button type="button" class="plat-badge plat-vm" data-plat-name="Vimeo" data-plat-hint="Pega un enlace de Vimeo en HD/4K..."><span data-e2013="star" data-size="18"></span> Vimeo</button>
-              <button type="button" class="plat-badge plat-x" data-plat-name="X / Clips" data-plat-hint="Pega un enlace de X (Twitter), Reddit o Twitch..."><span data-e2013="bolt" data-size="18"></span> X / Clips</button>
+              <button type="button" class="plat-badge plat-fb" data-plat-name="Facebook" data-plat-hint="Pega un enlace de Facebook (video o Reel)..."><span data-e2013="clapper" data-size="18"></span> Facebook</button>
+              <button type="button" class="plat-badge plat-pin" data-plat-name="Pinterest" data-plat-hint="Pega un pin o video de Pinterest (pinterest.com / pin.it)..."><span data-e2013="pin" data-size="18"></span> Pinterest</button>
+              <button type="button" class="plat-badge plat-snap" data-plat-name="Snapchat" data-plat-hint="Pega un enlace de Snapchat Spotlight..."><span data-e2013="sparkles" data-size="18"></span> Snapchat</button>
+              <button type="button" class="plat-badge plat-x" data-plat-name="Twitter / X" data-plat-hint="Pega un enlace de Twitter / X (video o Space)..."><span data-e2013="bolt" data-size="18"></span> Twitter / X</button>
+              <button type="button" class="plat-badge plat-kwai" data-plat-name="Kwai" data-plat-hint="Pega un enlace de Kwai (kwai.com, k.kwai.com o s.kw.ai)..."><span data-e2013="fire" data-size="18"></span> Kwai</button>
+              <button type="button" class="plat-badge plat-threads" data-plat-name="Threads" data-plat-hint="Pega un enlace de Threads (threads.net / threads.com)..."><span data-e2013="link" data-size="18"></span> Threads</button>
+              <button type="button" class="plat-badge plat-dm" data-plat-name="DailyMotion" data-plat-hint="Pega un video o playlist de DailyMotion..."><span data-e2013="star" data-size="18"></span> DailyMotion</button>
+              <button type="button" class="plat-badge plat-sc" data-plat-name="SoundCloud" data-plat-hint="Pega una pista o playlist de SoundCloud..."><span data-e2013="headphones" data-size="18"></span> SoundCloud</button>
+              <button type="button" class="plat-badge plat-bsky" data-plat-name="BlueSky" data-plat-hint="Pega un video de BlueSky (bsky.app)..."><span data-e2013="sparkles" data-size="18"></span> BlueSky</button>
+              <button type="button" class="plat-badge plat-okru" data-plat-name="OK.ru" data-plat-hint="Pega un video de OK.ru (Odnoklassniki)..."><span data-e2013="clapper" data-size="18"></span> OK.ru</button>
             </div>
+            <p class="plat-more-note" data-i18n="plat_more_note">+ más de 1,750 sitios compatibles (Vimeo, Reddit, Twitch, Kick, Bandcamp...) ✂️</p>
           </section>
 
           <section class="postits-section lazy-section" aria-labelledby="how-title">
@@ -1058,9 +1140,7 @@
               <span data-i18n-html="footer_tagline"><strong>PapelDrop</strong> · Cuaderno cuadriculado, stickers y descarga real MP3/MP4</span>
             </div>
             <div class="footer-designs">
-              <span data-i18n="footer_other">Otros estilos:</span>
-              <a href="/?design=emoji" class="footer-design-link" data-switch-design="emoji">Emoji Pop</a>
-              <a href="/?design=anime" class="footer-design-link" data-switch-design="anime">Anime Flow</a>
+              <button type="button" id="btn-footer-info" class="footer-design-link footer-info-btn" data-i18n="info_footer_btn">ℹ️ Info · Huafesh</button>
             </div>
             <div class="footer-badges">
               <span class="retro-88x31">MP3 320K</span>
@@ -1097,9 +1177,9 @@
 
   <div id="toast" class="paper-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="/static/firebase-config.js?v=53" defer></script>
-  <script src="/static/firebase-sync.js?v=53" defer></script>
-  <script src="/static/holidays-i18n.js?v=53" defer></script>
-  <script src="/static/app.js?v=53" defer></script>
+  <script src="/static/firebase-config.js?v=59" defer></script>
+  <script src="/static/firebase-sync.js?v=59" defer></script>
+  <script src="/static/holidays-i18n.js?v=59" defer></script>
+  <script src="/static/app.js?v=59" defer></script>
 </body>
 </html>

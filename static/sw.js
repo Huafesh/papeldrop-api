@@ -1,12 +1,13 @@
-const CACHE_NAME = "omnidl-shell-v53";
+const CACHE_NAME = "omnidl-shell-v59";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
-  "/static/styles.css?v=53",
-  "/static/firebase-config.js?v=53",
-  "/static/firebase-sync.js?v=53",
-  "/static/holidays-i18n.js?v=53",
-  "/static/app.js?v=53",
+  "/static/styles.css?v=59",
+  "/static/firebase-config.js?v=59",
+  "/static/firebase-sync.js?v=59",
+  "/static/holidays-i18n.js?v=59",
+  "/static/app.js?v=59",
+  "/static/assets/creator-huafesh.jpg",
   "/static/favicon.svg",
   "/static/manifest.json",
 ];

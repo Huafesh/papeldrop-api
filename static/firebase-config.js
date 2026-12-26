@@ -12,12 +12,13 @@ window.PAPELDROP_FIREBASE_CONFIG = {
 };
 
 /**
- * URL opcional del servidor de descargas (FastAPI).
- * - Vacío ("") cuando corres PapelDrop desde tu propio FastAPI local.
- * - Cuando subas el backend gratis (Hugging Face Spaces / Cloudflare Tunnel),
- *   coloca su URL aquí (o cámbiala en vivo desde el botón de nube ☁️).
+ * URL del servidor de descargas (FastAPI en Render Free).
+ * - Si corres PapelDrop desde localhost/127.0.0.1, usa tu servidor local automáticamente.
+ * - En la web pública (https://papeldrop-c57d4.web.app), conecta al backend Docker en Render.
  */
-window.PAPELDROP_API_BASE = "";
+window.PAPELDROP_API_BASE = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)
+  ? ""
+  : "https://papeldrop-api.onrender.com";
 
 /**
  * URL del Cloudflare Worker para el motor de ambiente visual (gratis 24/7).

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "web": {
-    "version": "1.6.0",
-    "build": 53,
-    "notesEs": "Protección completa de zonas seguras (notch, Dynamic Island y horizontal).",
-    "notesEn": "Full safe-area & notch/Dynamic Island protection in portrait and landscape."
+    "version": "1.6.6",
+    "build": 59,
+    "notesEs": "Nueva sección Info (Huafesh), 14+ plataformas destacadas (Threads, Kwai, Facebook, Pinterest, Snapchat, DailyMotion, BlueSky, OK.ru) y pie limpio.",
+    "notesEn": "New Info section (Huafesh), 14+ featured platforms (Threads, Kwai, Facebook, Pinterest, Snapchat, DailyMotion, BlueSky, OK.ru), and cleaner footer."
   },
   "android": {
     "latestVersionCode": 6,
@@ -35,8 +35,16 @@
       "Spotify",
       "TikTok",
       "Instagram",
+      "Facebook",
+      "Pinterest",
+      "Snapchat",
+      "Twitter / X",
+      "Kwai",
+      "Threads",
+      "DailyMotion",
       "SoundCloud",
-      "X / Twitter"
+      "BlueSky",
+      "OK.ru"
     ],
     "featureFlags": {
       "showSubtitles": true,

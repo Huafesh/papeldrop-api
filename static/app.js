@@ -1078,6 +1078,10 @@
     btnClearOfflineQueue: $("btn-clear-offline-queue"),
     btnCloudSync: $("btn-cloud-sync"),
     cloudDrawer: $("cloud-drawer"),
+    btnInfoToggle: $("btn-info-toggle"),
+    infoDrawer: $("info-drawer"),
+    btnCloseInfo: $("btn-close-info"),
+    btnFooterInfo: $("btn-footer-info"),
     cloudStatusSub: $("cloud-status-sub"),
     cloudSetupBox: $("cloud-setup-box"),
     cloudSignedOutBox: $("cloud-signed-out-box"),
@@ -1346,7 +1350,7 @@
   function looksLikeUrl(text) {
     const t = String(text || "").trim();
     if (!t || /\s/.test(t)) return false;
-    return /^https?:\/\//i.test(t) || /^(www\.)?(youtube\.com|youtu\.be|music\.youtube\.com|open\.spotify\.com|tiktok\.com|vm\.tiktok\.com|instagram\.com|soundcloud\.com|vimeo\.com|x\.com|twitter\.com|facebook\.com|fb\.watch|twitch\.tv|dailymotion\.com|reddit\.com|bilibili\.com)/i.test(t);
+    return /^https?:\/\//i.test(t) || /^(www\.|m\.)?(youtube\.com|youtu\.be|music\.youtube\.com|open\.spotify\.com|tiktok\.com|vm\.tiktok\.com|instagram\.com|facebook\.com|fb\.watch|pinterest\.com|pin\.it|snapchat\.com|x\.com|twitter\.com|kwai\.com|k\.kwai\.com|s\.kw\.ai|kwai-video\.com|threads\.net|threads\.com|dailymotion\.com|dai\.ly|soundcloud\.com|bsky\.app|ok\.ru|vimeo\.com|twitch\.tv|reddit\.com|bilibili\.com|kick\.com)/i.test(t);
   }
 
   function normalizeUrlInput(raw) {
@@ -1362,8 +1366,12 @@
     if (s.includes("spotify") || s.includes("soundcloud")) return "headphones";
     if (s.includes("tiktok")) return "music";
     if (s.includes("instagram")) return "heart_sparkle";
-    if (s.includes("youtu")) return "clapper";
-    if (s.includes("vimeo")) return "star";
+    if (s.includes("pinterest") || s.includes("pin.it")) return "pin";
+    if (s.includes("snapchat") || s.includes("bsky") || s.includes("bluesky")) return "sparkles";
+    if (s.includes("kwai") || s.includes("kw.ai")) return "fire";
+    if (s.includes("twitter") || s.includes("x.com")) return "bolt";
+    if (s.includes("youtu") || s.includes("facebook") || s.includes("fb.watch") || s.includes("ok.ru") || s.includes("odnoklassniki")) return "clapper";
+    if (s.includes("vimeo") || s.includes("dailymotion")) return "star";
     return "link";
   }
 
@@ -3260,6 +3268,18 @@
     if (el.btnPlAnalyze) el.btnPlAnalyze.classList.add("is-loading");
     setLoadingDotsLabel(el.btnPlAnalyzeText, t("pl_loading_btn"));
 
+    let wakeToastTimer = null;
+    if (getApiBase()) {
+      wakeToastTimer = setTimeout(() => {
+        showToast(
+          state.lang === "en"
+            ? "Waking up server... just a few seconds on first visit ☁️"
+            : "Despertando el servidor... unos segundos en el primer uso ☁️",
+          "sparkles"
+        );
+      }, 6500);
+    }
+
     try {
       const res = await fetch(apiUrl("/api/info"), {
         method: "POST",
@@ -3324,6 +3344,7 @@
       showError(err.message || "Error analizando el enlace.");
       showToast("No se pudo analizar ese enlace", "fire");
     } finally {
+      if (wakeToastTimer) clearTimeout(wakeToastTimer);
       isAnalyzing = false;
       if (el.btnAnalyze) el.btnAnalyze.classList.remove("is-loading");
       if (el.btnAnalyzeText) el.btnAnalyzeText.textContent = t("analyze_btn");
@@ -3336,6 +3357,17 @@
     isAnalyzing = true;
     if (el.btnAnalyze) el.btnAnalyze.classList.add("is-loading");
     setLoadingDotsLabel(el.btnAnalyzeText, t("searching_btn"));
+    let wakeToastTimer = null;
+    if (getApiBase()) {
+      wakeToastTimer = setTimeout(() => {
+        showToast(
+          state.lang === "en"
+            ? "Waking up server... just a few seconds on first visit ☁️"
+            : "Despertando el servidor... unos segundos en el primer uso ☁️",
+          "sparkles"
+        );
+      }, 6500);
+    }
     try {
       const res = await fetch(apiUrl("/api/search"), {
         method: "POST",
@@ -3378,6 +3410,7 @@
     } catch (err) {
       showError(err.message || "Error buscando canciones.");
     } finally {
+      if (wakeToastTimer) clearTimeout(wakeToastTimer);
       isAnalyzing = false;
       if (el.btnAnalyze) el.btnAnalyze.classList.remove("is-loading");
       if (el.btnAnalyzeText) el.btnAnalyzeText.textContent = t("analyze_btn");
@@ -4610,49 +4643,162 @@
   }
 
   const PEN_CONFIG = {
-    "bic-blue": { color: "#1754c4", width: 2.6, alpha: 0.92, erase: false },
-    "bic-red": { color: "#e02438", width: 2.6, alpha: 0.92, erase: false },
-    "hl-yellow": { color: "#ffe74c", width: 20, alpha: 0.38, erase: false },
-    "hl-pink": { color: "#ff7ec8", width: 20, alpha: 0.34, erase: false },
-    eraser: { color: "#000000", width: 26, alpha: 1, erase: true },
+    "bic-blue": { color: "#1754c4", width: 2.6, alpha: 0.92, erase: false, canonical: "bic-blue" },
+    "bic-red": { color: "#e02438", width: 2.6, alpha: 0.92, erase: false, canonical: "bic-red" },
+    "hl-yellow": { color: "#ffe74c", width: 20, alpha: 0.38, erase: false, canonical: "highlighter" },
+    highlighter: { color: "#ffe74c", width: 20, alpha: 0.38, erase: false, canonical: "highlighter" },
+    "hl-pink": { color: "#ff7ec8", width: 20, alpha: 0.34, erase: false, canonical: "pink" },
+    pink: { color: "#ff7ec8", width: 20, alpha: 0.34, erase: false, canonical: "pink" },
+    eraser: { color: "#000000", width: 26, alpha: 1, erase: true, canonical: "eraser" },
   };
+  let doodleStrokes = [];
   let doodleInitialized = false;
+
+  function loadDoodleStrokesFromStorage() {
+    try {
+      const parsed = JSON.parse(safeGet("papeldrop_doodles_v2", "null"));
+      if (Array.isArray(parsed)) return parsed.filter((s) => s && Array.isArray(s.pts) && s.pts.length >= 4).slice(-120);
+    } catch (_) {}
+    return [];
+  }
+
+  function saveDoodleStrokesToStorage(pushCloud = true) {
+    const clean = doodleStrokes.slice(-120);
+    doodleStrokes = clean;
+    safeSet("papeldrop_doodles_v2", JSON.stringify(clean));
+    if (pushCloud && !applyingRemoteSync && Cloud && Cloud.getUser()) {
+      Cloud.pushDoodles(clean);
+    }
+  }
+
+  function drawStrokeOnCtx(ctx, stroke, w, h) {
+    if (!ctx || !stroke || !Array.isArray(stroke.pts) || stroke.pts.length < 4) return;
+    const pen = PEN_CONFIG[stroke.penKey] || PEN_CONFIG["bic-blue"];
+    ctx.save();
+    ctx.globalCompositeOperation = "source-over";
+    ctx.strokeStyle = pen.color;
+    ctx.globalAlpha = pen.alpha;
+    ctx.lineWidth = pen.width;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(stroke.pts[0] * w, stroke.pts[1] * h);
+    for (let i = 2; i < stroke.pts.length; i += 2) {
+      ctx.lineTo(stroke.pts[i] * w, stroke.pts[i + 1] * h);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function redrawDoodleCanvas() {
+    if (!el.doodleCanvas) return;
+    const w = el.doodleCanvas.width, h = el.doodleCanvas.height;
+    if (!w || !h) return;
+    const ctx = el.doodleCanvas.getContext("2d");
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+    for (const st of doodleStrokes) drawStrokeOnCtx(ctx, st, w, h);
+  }
+
   function setupDoodleCanvas(preserveExisting = true) {
     if (!el.doodleCanvas || !el.notebookSheet) return;
     const w = el.notebookSheet.clientWidth, h = el.notebookSheet.clientHeight;
     if (!w || !h) return;
-    if (el.doodleCanvas.width === w && el.doodleCanvas.height === h && doodleInitialized) return;
-    let snapshot = null;
-    if (preserveExisting && doodleInitialized && el.doodleCanvas.width > 0) snapshot = el.doodleCanvas.toDataURL();
+    if (!doodleInitialized) {
+      doodleStrokes = loadDoodleStrokesFromStorage();
+    }
+    if (el.doodleCanvas.width === w && el.doodleCanvas.height === h && doodleInitialized) {
+      if (!preserveExisting) redrawDoodleCanvas();
+      return;
+    }
     el.doodleCanvas.width = w; el.doodleCanvas.height = h;
-    const ctx = el.doodleCanvas.getContext("2d");
-    const saved = snapshot || safeGet("papeldrop_doodle_v1", "");
-    if (saved && ctx) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0); img.src = saved; }
     doodleInitialized = true;
+    if (doodleStrokes.length > 0) {
+      redrawDoodleCanvas();
+    } else {
+      const legacyPng = safeGet("papeldrop_doodle_v1", "");
+      const ctx = el.doodleCanvas.getContext("2d");
+      if (legacyPng && ctx) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0); img.src = legacyPng; }
+    }
+  }
+
+  function eraseStrokesNearNormalized(nx, ny) {
+    const threshSq = 0.042 * 0.042;
+    const before = doodleStrokes.length;
+    if (!before) return false;
+    doodleStrokes = doodleStrokes.filter((st) => {
+      const pts = st.pts || [];
+      for (let i = 0; i < pts.length; i += 2) {
+        const dx = pts[i] - nx, dy = pts[i + 1] - ny;
+        if (dx * dx + dy * dy <= threshSq) return false;
+      }
+      return true;
+    });
+    return doodleStrokes.length !== before;
   }
 
   function initDoodleEvents() {
     if (!el.doodleCanvas) return;
-    let drawing = false, lastX = 0, lastY = 0;
-    const getPt = (e) => { const r = el.doodleCanvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    let drawing = false, lastX = 0, lastY = 0, activePts = [], erasedAny = false;
+    const getPt = (e) => { const r = el.doodleCanvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width || el.doodleCanvas.width || 1, h: r.height || el.doodleCanvas.height || 1 }; };
     el.doodleCanvas.addEventListener("pointerdown", (e) => {
       if (!el.body.classList.contains("is-drawing")) return;
-      setupDoodleCanvas(true); drawing = true; el.doodleCanvas.setPointerCapture(e.pointerId);
+      setupDoodleCanvas(true); drawing = true; erasedAny = false; el.doodleCanvas.setPointerCapture(e.pointerId);
       const pt = getPt(e); lastX = pt.x; lastY = pt.y;
+      const pen = PEN_CONFIG[state.activePen] || PEN_CONFIG["bic-blue"];
+      if (pen.erase) {
+        if (eraseStrokesNearNormalized(pt.x / pt.w, pt.y / pt.h)) { erasedAny = true; redrawDoodleCanvas(); }
+      } else {
+        activePts = [
+          Math.round((pt.x / pt.w) * 10000) / 10000,
+          Math.round((pt.y / pt.h) * 10000) / 10000,
+        ];
+      }
     });
     el.doodleCanvas.addEventListener("pointermove", (e) => {
       if (!drawing) return;
       const ctx = el.doodleCanvas.getContext("2d"); if (!ctx) return;
       const pt = getPt(e), pen = PEN_CONFIG[state.activePen] || PEN_CONFIG["bic-blue"];
-      ctx.save(); ctx.globalCompositeOperation = pen.erase ? "destination-out" : "source-over";
+      if (pen.erase) {
+        if (eraseStrokesNearNormalized(pt.x / pt.w, pt.y / pt.h)) {
+          erasedAny = true;
+          redrawDoodleCanvas();
+        }
+        lastX = pt.x; lastY = pt.y;
+        return;
+      }
+      const distSq = (pt.x - lastX) * (pt.x - lastX) + (pt.y - lastY) * (pt.y - lastY);
+      if (distSq < 6) return;
+      ctx.save(); ctx.globalCompositeOperation = "source-over";
       ctx.strokeStyle = pen.color; ctx.globalAlpha = pen.alpha; ctx.lineWidth = pen.width; ctx.lineCap = "round"; ctx.lineJoin = "round";
       ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(pt.x, pt.y); ctx.stroke(); ctx.restore();
+      if (activePts.length < 180) {
+        activePts.push(
+          Math.round((pt.x / pt.w) * 10000) / 10000,
+          Math.round((pt.y / pt.h) * 10000) / 10000
+        );
+      }
       lastX = pt.x; lastY = pt.y;
     });
     const finishStroke = () => {
       if (!drawing) return;
       drawing = false;
-      try { safeSet("papeldrop_doodle_v1", el.doodleCanvas.toDataURL("image/png")); } catch (_) {}
+      const pen = PEN_CONFIG[state.activePen] || PEN_CONFIG["bic-blue"];
+      if (pen.erase) {
+        if (erasedAny) {
+          safeSet("papeldrop_doodle_v1", "");
+          saveDoodleStrokesToStorage(true);
+        }
+      } else if (activePts.length >= 4) {
+        doodleStrokes.push({
+          id: `dr-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+          penKey: pen.canonical || "bic-blue",
+          pts: activePts,
+        });
+        safeSet("papeldrop_doodle_v1", "");
+        saveDoodleStrokesToStorage(true);
+      }
+      activePts = [];
     };
     el.doodleCanvas.addEventListener("pointerup", finishStroke);
     el.doodleCanvas.addEventListener("pointercancel", finishStroke);
@@ -4667,6 +4813,7 @@
       if (el.bubbleDrawer) { el.bubbleDrawer.hidden = true; if (el.btnBubblesToggle) el.btnBubblesToggle.setAttribute("aria-expanded", "false"); }
       if (el.holidayDrawer) { el.holidayDrawer.hidden = true; if (el.btnSeasonToggle) el.btnSeasonToggle.setAttribute("aria-expanded", "false"); }
       if (el.cloudDrawer) { el.cloudDrawer.hidden = true; if (el.btnCloudSync) el.btnCloudSync.setAttribute("aria-expanded", "false"); }
+      if (el.infoDrawer) { el.infoDrawer.hidden = true; if (el.btnInfoToggle) el.btnInfoToggle.setAttribute("aria-expanded", "false"); }
       setupDoodleCanvas(true);
       showToast("Modo Bolígrafo Bic activado · ¡Dibuja en tu cuaderno!", "pen");
     }
@@ -5182,8 +5329,11 @@
   if (el.btnDrawToggle) el.btnDrawToggle.addEventListener("click", () => setDrawingMode(!el.body.classList.contains("is-drawing")));
   if (el.btnCloseDraw) el.btnCloseDraw.addEventListener("click", () => setDrawingMode(false));
   if (el.btnClearDoodle) el.btnClearDoodle.addEventListener("click", () => {
+    doodleStrokes = [];
     if (el.doodleCanvas) { const ctx = el.doodleCanvas.getContext("2d"); if (ctx) ctx.clearRect(0, 0, el.doodleCanvas.width, el.doodleCanvas.height); }
-    safeSet("papeldrop_doodle_v1", ""); playSound("snip"); showToast("Trazos borrados del cuaderno", "scissors");
+    safeSet("papeldrop_doodle_v1", "");
+    saveDoodleStrokesToStorage(true);
+    playSound("snip"); showToast("Trazos borrados del cuaderno", "scissors");
   });
   document.querySelectorAll(".pen-swatch").forEach((btn) => btn.addEventListener("click", () => {
     state.activePen = btn.dataset.pen || "bic-blue";
@@ -5197,6 +5347,31 @@
     if (except !== "bubbles" && el.bubbleDrawer && !el.bubbleDrawer.hidden) { el.bubbleDrawer.hidden = true; if (el.btnBubblesToggle) el.btnBubblesToggle.setAttribute("aria-expanded", "false"); }
     if (except !== "holidays" && el.holidayDrawer && !el.holidayDrawer.hidden) { el.holidayDrawer.hidden = true; if (el.btnSeasonToggle) el.btnSeasonToggle.setAttribute("aria-expanded", "false"); }
     if (except !== "cloud" && el.cloudDrawer && !el.cloudDrawer.hidden) { el.cloudDrawer.hidden = true; if (el.btnCloudSync) el.btnCloudSync.setAttribute("aria-expanded", "false"); }
+    if (except !== "info" && el.infoDrawer && !el.infoDrawer.hidden) { el.infoDrawer.hidden = true; if (el.btnInfoToggle) el.btnInfoToggle.setAttribute("aria-expanded", "false"); }
+  }
+
+  function setInfoDrawerOpen(open) {
+    if (!el.infoDrawer) return;
+    if (open) closeAllTopDrawers("info");
+    el.infoDrawer.hidden = !open;
+    if (el.btnInfoToggle) el.btnInfoToggle.setAttribute("aria-expanded", String(open));
+  }
+
+  if (el.btnInfoToggle && el.infoDrawer) {
+    el.btnInfoToggle.addEventListener("click", () => {
+      setInfoDrawerOpen(el.infoDrawer.hidden);
+      playSound("pop");
+    });
+  }
+  if (el.btnCloseInfo && el.infoDrawer) {
+    el.btnCloseInfo.addEventListener("click", () => setInfoDrawerOpen(false));
+  }
+  if (el.btnFooterInfo && el.infoDrawer) {
+    el.btnFooterInfo.addEventListener("click", () => {
+      setInfoDrawerOpen(true);
+      playSound("pop");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
   }
 
   if (el.btnCloudSync && el.cloudDrawer) {
@@ -5224,12 +5399,76 @@
     if (user && el.cloudUserEmail) el.cloudUserEmail.textContent = user.email || user.displayName || user.uid;
   }
 
+  function getLocalSyncSnapshot() {
+    return {
+      favorites: [...state.favorites],
+      history: [...state.history],
+      prefs: { paper: state.paper, lang: state.lang, holidayMode: state.holidayMode, poppedTotal: state.poppedTotal },
+      stickers: collectStickersSnapshot(),
+      doodles: [...doodleStrokes],
+      pending: [...state.pendingLinks],
+    };
+  }
+
+  function applyMergedCloudSnapshot(merged) {
+    if (!merged) return;
+    applyingRemoteSync = true;
+    try {
+      if (Array.isArray(merged.favorites)) {
+        state.favorites = merged.favorites.slice(0, 24);
+        saveFavorites();
+        syncFavoriteButtons();
+        renderQuickChips();
+      }
+      if (Array.isArray(merged.history)) {
+        state.history = merged.history.slice(0, 30);
+        saveHistory();
+        renderHistory();
+        renderQuickChips();
+      }
+      if (Array.isArray(merged.pending)) {
+        state.pendingLinks = merged.pending.slice(0, 20);
+        savePendingLinks();
+        renderPendingQueue();
+      }
+      if (merged.stickers) {
+        applyStickersSnapshot(merged.stickers);
+        safeSet("papeldrop_stickers_v1", JSON.stringify(collectStickersSnapshot()));
+      }
+      if (Array.isArray(merged.doodles)) {
+        doodleStrokes = merged.doodles.slice(-120);
+        safeSet("papeldrop_doodles_v2", JSON.stringify(doodleStrokes));
+        setupDoodleCanvas(true);
+        redrawDoodleCanvas();
+      }
+      if (merged.prefs) {
+        if (merged.prefs.paper && THEME_COLORS[merged.prefs.paper] && merged.prefs.paper !== state.paper) {
+          setPaperTheme(merged.prefs.paper);
+        }
+        if ((merged.prefs.lang === "es" || merged.prefs.lang === "en") && merged.prefs.lang !== state.lang) {
+          applyLanguage(merged.prefs.lang, false);
+        }
+        const pops = Math.max(0, Math.floor(Number(merged.prefs.poppedTotal) || 0));
+        if (pops > state.poppedTotal) {
+          state.poppedTotal = pops;
+          safeSet("omnidl-pops", String(state.poppedTotal));
+          syncPopCounters(false);
+        }
+      }
+    } finally {
+      applyingRemoteSync = false;
+    }
+  }
+
   if (el.btnCloudGoogle && Cloud) {
     el.btnCloudGoogle.addEventListener("click", async () => {
+      const preLogin = getLocalSyncSnapshot();
       try {
         await Cloud.signInWithGoogle();
+        const merged = await Cloud.mergeOnSignIn(preLogin).catch(() => null);
+        if (merged) applyMergedCloudSnapshot(merged);
         playSound("chime");
-        showToast("¡Sesión iniciada y sincronizada! ☁️", "check");
+        showToast("¡Sesión iniciada y todo fusionado en tu cuenta! ☁️", "check");
       } catch (err) {
         showError(err && err.message ? err.message : "No se pudo iniciar sesión con Google.");
       }
@@ -5238,10 +5477,13 @@
   if (el.cloudEmailForm && Cloud) {
     el.cloudEmailForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const preLogin = getLocalSyncSnapshot();
       try {
         await Cloud.signInWithEmail(el.cloudEmailInput.value, el.cloudPassInput.value);
+        const merged = await Cloud.mergeOnSignIn(preLogin).catch(() => null);
+        if (merged) applyMergedCloudSnapshot(merged);
         playSound("chime");
-        showToast("¡Sesión iniciada! ☁️", "check");
+        showToast("¡Sesión iniciada y todo fusionado en tu cuenta! ☁️", "check");
       } catch (err) {
         showError(err && err.message ? err.message : "No se pudo iniciar sesión.");
       }
@@ -5255,15 +5497,11 @@
         showToast("Escribe tu correo y una contraseña de al menos 6 caracteres.", "clipboard");
         return;
       }
+      const preLogin = getLocalSyncSnapshot();
       try {
         await Cloud.signUpWithEmail(email, pass);
-        await Cloud.forceSyncNow({
-          favorites: state.favorites,
-          history: state.history,
-          prefs: { paper: state.paper, lang: state.lang, holidayMode: state.holidayMode, poppedTotal: state.poppedTotal },
-          stickers: collectStickersSnapshot(),
-          pending: state.pendingLinks,
-        }).catch(() => {});
+        const merged = await Cloud.mergeOnSignIn(preLogin).catch(() => null);
+        if (merged) applyMergedCloudSnapshot(merged);
         playSound("chime");
         showToast("¡Cuenta creada y sincronizada! ☁️", "check");
       } catch (err) {
@@ -5279,10 +5517,11 @@
           history: state.history,
           prefs: { paper: state.paper, lang: state.lang, holidayMode: state.holidayMode, poppedTotal: state.poppedTotal },
           stickers: collectStickersSnapshot(),
+          doodles: doodleStrokes,
           pending: state.pendingLinks,
         });
         playSound("chime");
-        showToast("¡Favoritos, libreta, stickers y pendientes sincronizados! ☁️", "check");
+        showToast("¡Favoritos, libreta, stickers y dibujos sincronizados! ☁️", "check");
       } catch (err) {
         showError(err && err.message ? err.message : "No se pudo sincronizar ahora.");
       }
@@ -5553,7 +5792,7 @@
   window.addEventListener("online", () => syncOfflineUI(true));
   window.addEventListener("offline", () => syncOfflineUI(false));
 
-  const WEB_CLIENT_BUILD = 53;
+  const WEB_CLIENT_BUILD = 59;
   let otaCheckInFlight = false;
   let lastOtaCheckTs = 0;
 
@@ -5705,6 +5944,19 @@
         try {
           applyStickersSnapshot(remoteData);
           safeSet("papeldrop_stickers_v1", JSON.stringify(collectStickersSnapshot()));
+        } finally {
+          applyingRemoteSync = false;
+        }
+      },
+      onRemoteDoodles: (remoteStrokes) => {
+        applyingRemoteSync = true;
+        try {
+          doodleStrokes = Array.isArray(remoteStrokes)
+            ? remoteStrokes.filter((s) => s && Array.isArray(s.pts) && s.pts.length >= 4).slice(-120)
+            : [];
+          safeSet("papeldrop_doodles_v2", JSON.stringify(doodleStrokes));
+          setupDoodleCanvas(true);
+          redrawDoodleCanvas();
         } finally {
           applyingRemoteSync = false;
         }

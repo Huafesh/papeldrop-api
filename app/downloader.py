@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
+import httpx
 import yt_dlp
 
 from .config import (
@@ -43,6 +44,10 @@ from .spotify import (
     is_spotify_url,
     parse_spotify_url,
     search_youtube_for_spotify_track,
+)
+from .social_resolvers import (
+    is_custom_social_url,
+    resolve_social_media,
 )
 
 logger = logging.getLogger("omnidl.downloader")
@@ -929,20 +934,27 @@ def _apply_mp4_subtitles(
 PLATFORM_ALIASES: dict[str, str] = {
     "youtube": "YouTube",
     "youtubetab": "YouTube",
+    "spotify": "Spotify",
     "tiktok": "TikTok",
     "instagram": "Instagram",
     "twitter": "X (Twitter)",
     "x": "X (Twitter)",
     "facebook": "Facebook",
     "facebookreel": "Facebook",
-    "reddit": "Reddit",
+    "pinterest": "Pinterest",
+    "snapchatspotlight": "Snapchat",
+    "snapchat": "Snapchat",
+    "kwai": "Kwai",
+    "threads": "Threads",
+    "dailymotion": "DailyMotion",
     "soundcloud": "SoundCloud",
+    "bluesky": "BlueSky",
+    "odnoklassniki": "OK.ru",
+    "reddit": "Reddit",
     "vimeo": "Vimeo",
     "twitchvod": "Twitch",
     "twitchclips": "Twitch",
     "twitch": "Twitch",
-    "dailymotion": "Dailymotion",
-    "pinterest": "Pinterest",
     "bandcamp": "Bandcamp",
     "bilibili": "Bilibili",
     "kick": "Kick",
@@ -1632,14 +1644,26 @@ def extract_media_info(url: str, force_playlist: bool = False) -> dict[str, Any]
     opts = _base_ydl_opts()
     opts["skip_download"] = True
 
-    try:
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(cleaned_url, download=False)
-    except MediaError:
-        raise
-    except Exception as exc:
-        logger.warning("extract_info failed for %s: %s", cleaned_url, exc)
-        raise MediaError(translate_ytdlp_error(exc))
+    info: dict[str, Any] | None = None
+    if is_custom_social_url(cleaned_url):
+        try:
+            info = resolve_social_media(cleaned_url)
+        except Exception as social_exc:
+            logger.info("Custom social resolver fallback to yt-dlp for %s: %s", cleaned_url, social_exc)
+            try:
+                with yt_dlp.YoutubeDL(opts) as ydl:
+                    info = ydl.extract_info(cleaned_url, download=False)
+            except Exception:
+                raise MediaError(str(social_exc))
+    else:
+        try:
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                info = ydl.extract_info(cleaned_url, download=False)
+        except MediaError:
+            raise
+        except Exception as exc:
+            logger.warning("extract_info failed for %s: %s", cleaned_url, exc)
+            raise MediaError(translate_ytdlp_error(exc))
 
     if not info:
         raise MediaError("No se encontró información descargable en ese enlace.")
@@ -2504,13 +2528,135 @@ class DownloadManager:
             )
 
             extracted_info: dict[str, Any] | None = None
-            with yt_dlp.YoutubeDL(opts) as ydl:
-                extracted_info = ydl.extract_info(job.url, download=True)
+            output_file: Path | None = None
+
+            if is_custom_social_url(job.url):
+                try:
+                    extracted_info = resolve_social_media(job.url, use_cache=True)
+                except Exception as social_exc:
+                    raise MediaError(str(social_exc))
+
+                fmts = extracted_info.get("formats") or []
+                picked_fmt = None
+                for f in fmts:
+                    fid = str(f.get("format_id") or "")
+                    if fid and fid in (job.format_selector or ""):
+                        picked_fmt = f
+                        break
+                if picked_fmt is None and fmts:
+                    picked_fmt = fmts[0]
+                if not picked_fmt or not picked_fmt.get("url"):
+                    raise MediaError("No se pudo obtener el stream de video directo.")
+
+                dl_headers = dict(picked_fmt.get("http_headers") or extracted_info.get("http_headers") or {})
+                raw_mp4 = job_dir / "social_source.mp4"
+                stream_start = time.monotonic()
+                last_emit = 0.0
+                downloaded = 0
+
+                with httpx.Client(timeout=30.0, follow_redirects=True) as client:
+                    with client.stream("GET", picked_fmt["url"], headers=dl_headers) as resp:
+                        if resp.status_code >= 400:
+                            raise MediaError(f"La plataforma devolvió error HTTP {resp.status_code} al descargar.")
+                        total_bytes = int(resp.headers.get("content-length") or 0) or None
+                        with raw_mp4.open("wb") as fh:
+                            for chunk in resp.iter_bytes(chunk_size=65536):
+                                if job.cancel_event.is_set():
+                                    raise DownloadCancelledError()
+                                if not chunk:
+                                    continue
+                                fh.write(chunk)
+                                downloaded += len(chunk)
+                                now = time.monotonic()
+                                if now - last_emit >= 0.14:
+                                    last_emit = now
+                                    elapsed = max(0.25, now - stream_start)
+                                    spd = downloaded / elapsed
+                                    raw_pct = min(100.0, (downloaded / total_bytes) * 100.0) if total_bytes else min(85.0, downloaded / (1024 * 60))
+                                    eta_s = format_eta_human((total_bytes - downloaded) / spd) if (total_bytes and spd > 0) else ""
+                                    job.update(
+                                        status="downloading",
+                                        percent=max(job.percent, (raw_pct / 100.0) * (dl_cap * 0.92)),
+                                        speed=f"{format_bytes(spd)}/s",
+                                        eta=eta_s,
+                                        downloaded_bytes=downloaded,
+                                        total_bytes=total_bytes,
+                                        stage_label="Descargando audio..." if job.mode == "mp3" else "Descargando video...",
+                                    )
+
+                if not raw_mp4.exists() or raw_mp4.stat().st_size < 1024:
+                    raise MediaError("El video descargado está vacío o fue bloqueado por la plataforma.")
+
+                clean_stem = sanitize_filename(job.title_hint or str(extracted_info.get("title") or "social_video"), max_len=95)
+                if job.mode == "mp3":
+                    job.update(
+                        status="processing",
+                        percent=max(job.percent, dl_cap),
+                        speed="",
+                        eta="~2s",
+                        stage_label=f"Convirtiendo a MP3 ({job.audio_bitrate} kbps)...",
+                    )
+                    out_mp3 = job_dir / f"{clean_stem}.mp3"
+                    ffmpeg_exe = _resolve_ffmpeg_exe()
+                    cmd = [
+                        ffmpeg_exe, "-y", "-i", str(raw_mp4),
+                        "-vn", "-c:a", "libmp3lame", "-b:a", f"{job.audio_bitrate}k",
+                        str(out_mp3),
+                    ]
+                    rc, stderr_out = _run_ffmpeg_cancellable(cmd, job)
+                    if rc != 0 or not out_mp3.exists():
+                        logger.warning("Social MP3 ffmpeg failed: %s", stderr_out[-300:])
+                        raise MediaError("No se pudo convertir el audio a MP3.")
+                    raw_mp4.unlink(missing_ok=True)
+                    output_file = out_mp3
+                else:
+                    out_mp4 = job_dir / f"{clean_stem}.mp4"
+                    ffmpeg_exe = _resolve_ffmpeg_exe() if has_ffmpeg else ""
+                    if ffmpeg_exe:
+                        job.update(
+                            status="processing",
+                            percent=max(job.percent, dl_cap),
+                            speed="",
+                            eta="~1s",
+                            stage_label="Finalizando archivo MP4...",
+                        )
+                        cmd = [
+                            ffmpeg_exe, "-y", "-i", str(raw_mp4),
+                            "-c", "copy", "-movflags", "+faststart",
+                            str(out_mp4),
+                        ]
+                        rc, _ = _run_ffmpeg_cancellable(cmd, job)
+                        if rc == 0 and out_mp4.exists() and out_mp4.stat().st_size > 1024:
+                            raw_mp4.unlink(missing_ok=True)
+                            output_file = out_mp4
+                        else:
+                            raw_mp4.rename(out_mp4)
+                            output_file = out_mp4
+                    else:
+                        raw_mp4.rename(out_mp4)
+                        output_file = out_mp4
+
+                social_thumb = str(extracted_info.get("thumbnail") or "")
+                if job.embed_thumbnail and social_thumb and not job.custom_cover_url:
+                    apply_custom_metadata_and_cover(
+                        output_file,
+                        title=job.title_hint or str(extracted_info.get("title") or output_file.stem),
+                        artist=str(extracted_info.get("uploader") or ""),
+                        cover_url=social_thumb,
+                        embed_thumbnail=True,
+                    )
+            else:
+                with yt_dlp.YoutubeDL(opts) as ydl:
+                    extracted_info = ydl.extract_info(job.url, download=True)
+
+                if job.cancel_event.is_set():
+                    raise DownloadCancelledError()
+
+                output_file = self._locate_output_file(job_dir, job.mode)
 
             if job.cancel_event.is_set():
                 raise DownloadCancelledError()
 
-            output_file = self._locate_output_file(job_dir, job.mode)
             if not output_file or not output_file.exists():
                 raise MediaError("La descarga terminó, pero no se encontró el archivo resultante.")
 
